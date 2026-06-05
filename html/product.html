@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YUSINSA 상품상세</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Noto Sans KR', sans-serif;
+}
+
+a{
+    text-decoration:none;
+    color:inherit;
+}
+
+body{
+    background:#f5f5f5;
+    min-height:100vh;
+}
+
+/* 상단 */
+
+.top-util{
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    padding:12px 60px;
+    gap:18px;
+    font-size:12px;
+    background:#fff;
+    border-bottom:1px solid #eee;
+}
+
+.top-util a{
+    color:#666;
+}
+
+.top-util a:hover{
+    color:#000;
+}
+
+/* 헤더 */
+
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:22px 60px;
+    background:#fff;
+    border-bottom:1px solid #eee;
+}
+
+.logo{
+    font-size:32px;
+    font-weight:900;
+    letter-spacing:-2px;
+}
+
+.logo:hover{
+    opacity:0.7;
+}
+
+/* 컨테이너 */
+
+.container{
+    max-width:1200px;
+    margin:50px auto;
+    padding:0 20px;
+}
+
+/* 상품 상세 */
+
+.product-detail{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:50px;
+    background:#fff;
+    padding:40px;
+    border:1px solid #eee;
+}
+
+/* 이미지 */
+
+.product-image img{
+    width:100%;
+    height:700px;
+    object-fit:cover;
+}
+
+/* 정보 */
+
+.brand{
+    font-size:15px;
+    color:#777;
+    margin-bottom:10px;
+}
+
+.product-name{
+    font-size:36px;
+    font-weight:900;
+    margin-bottom:20px;
+}
+
+.price{
+    font-size:32px;
+    font-weight:bold;
+    margin-bottom:20px;
+}
+
+.discount{
+    color:#ff4d4d;
+    margin-right:10px;
+}
+
+.desc{
+    color:#666;
+    line-height:1.8;
+    margin-bottom:30px;
+}
+
+/* 옵션 */
+
+.option-title{
+    font-weight:bold;
+    margin-bottom:10px;
+}
+
+select{
+    width:100%;
+    padding:14px;
+    border:1px solid #ddd;
+    margin-bottom:25px;
+}
+
+/* 버튼 */
+
+.btn-area{
+    display:flex;
+    gap:15px;
+}
+
+button{
+    flex:1;
+    padding:16px;
+    border:none;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+.cart-btn{
+    background:#000;
+    color:#fff;
+}
+
+.cart-btn:hover{
+    background:#333;
+}
+
+.buy-btn{
+    background:#fff;
+    border:1px solid #000;
+}
+
+.buy-btn:hover{
+    background:#000;
+    color:#fff;
+}
+
+/* 상품 정보 */
+
+.info-section{
+    margin-top:40px;
+    background:#fff;
+    padding:40px;
+    border:1px solid #eee;
+}
+
+.info-title{
+    font-size:28px;
+    font-weight:900;
+    margin-bottom:25px;
+}
+
+.info-content{
+    color:#666;
+    line-height:2;
+}
+
+/* 푸터 */
+
+footer{
+    text-align:center;
+    padding:40px 0;
+    color:#999;
+    font-size:12px;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- 상단 -->
+
+<div class="top-util" id="top-util">
+
+</div>
+
+<!-- 헤더 -->
+
+<header>
+
+    <a href="index.html" class="logo">
+        YUSINSA
+    </a>
+
+    <div style="display:flex; gap:20px; align-items:center;">
+
+        <a href="wishlist.html">
+            ❤️ 찜목록
+        </a>
+
+        <a href="cart.html">
+            🛒 장바구니 
+        </a>
+
+        <a href="board.html">
+        📝 상품 리뷰
+    </a>
+
+    </div>
+
+</header>
+
+<!-- 상품 상세 -->
+
+<div class="container">
+
+    <div class="product-detail">
+
+        <!-- 이미지 -->
+
+        <div class="product-image">
+
+            <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?q=80&w=1200&auto=format&fit=crop">
+
+        </div>
+
+        <!-- 상품 정보 -->
+
+        <div class="product-info">
+
+            <div class="brand">
+                YUSINSA STANDARD
+            </div>
+
+            <div class="product-name">
+                릴렉스 핏 반팔 티셔츠
+            </div>
+
+            <div class="price">
+                <span class="discount">45%</span>
+                12,900원
+            </div>
+
+            <div class="desc">
+
+                부드러운 코튼 소재로 제작된
+                베이직 반팔 티셔츠입니다.
+
+                오버핏 실루엣으로
+                편안한 착용감을 제공합니다.
+
+            </div>
+
+            <!-- 옵션 -->
+
+            <div class="option-title">
+                사이즈 선택
+            </div>
+
+            <select id="size">
+
+                <option>사이즈 선택</option>
+                <option>S</option>
+                <option>M</option>
+                <option>L</option>
+                <option>XL</option>
+
+            </select>
+
+            <!-- 버튼 -->
+
+            <button class="buy-btn"
+onclick="addWish()">
+    찜하기
+</button>
+
+                <button class="cart-btn" onclick="addCart()">
+    장바구니
+</button>
+
+                <button class="buy-btn"
+onclick="buyNow()">
+    바로구매
+</button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- 상품 정보 -->
+
+    <div class="info-section">
+
+        <div class="info-title">
+            상품 정보
+        </div>
+
+        <div class="info-content">
+
+            • 소재 : 면 100% <br>
+            • 제조국 : 대한민국 <br>
+            • 세탁 방법 : 단독 세탁 권장 <br>
+            • 핏 : 오버핏 <br>
+            • 계절 : 사계절 착용 가능 <br>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- 푸터 -->
+
+<footer>
+    © 2026 YUSINSA. ALL RIGHTS RESERVED.
+</footer>
+
+<script>
+
+function addCart(){
+
+    const size = document.getElementById("size").value;
+
+    if(size === "사이즈 선택"){
+
+        alert("사이즈를 선택해주세요.");
+        return;
+
+    }
+
+    let cart = [];
+
+const buyNowProduct =
+JSON.parse(localStorage.getItem("buyNowProduct"));
+
+// 바로구매 상품 있으면
+
+if(buyNowProduct){
+
+    cart.push(buyNowProduct);
+
+}
+
+// 없으면 일반 장바구니 사용
+
+else{
+
+    cart =
+    JSON.parse(localStorage.getItem("cart")) || [];
+
+}
+
+    // 같은 상품 + 같은 사이즈 찾기
+
+    const existingItem = cart.find(item =>
+
+        item.name === "릴렉스 핏 반팔 티셔츠"
+        &&
+        item.size === size
+
+    );
+
+    // 이미 있으면 수량 증가
+
+    if(existingItem){
+
+        existingItem.quantity += 1;
+
+    }
+
+    // 없으면 새로 추가
+
+    else{
+
+        cart.push({
+
+            name:"릴렉스 핏 반팔 티셔츠",
+            price:12900,
+            size:size,
+            quantity:1
+
+        });
+
+    }
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+    alert("장바구니 추가 완료!");
+
+}
+
+</script>
+
+<script>
+function addWish(){
+
+    let wishlist =
+    JSON.parse(localStorage.getItem("wishlist")) || [];
+
+    wishlist.push({
+
+        name:"릴렉스 핏 반팔 티셔츠",
+        price:12900
+
+    });
+
+    localStorage.setItem(
+        "wishlist",
+        JSON.stringify(wishlist)
+    );
+
+    alert("찜 목록에 추가되었습니다!");
+
+}
+
+// 장바구니 숫자 업데이트
+
+
+</script>
+
+<script>
+function buyNow(){
+
+    const size = document.getElementById("size").value;
+
+    // 사이즈 선택 체크
+
+    if(size === "사이즈 선택"){
+
+        alert("사이즈를 선택해주세요.");
+        return;
+
+    }
+
+    // 바로구매 상품 저장
+
+    const buyProduct = {
+
+        name:"릴렉스 핏 반팔 티셔츠",
+        price:12900,
+        size:size,
+        quantity:1
+
+    };
+
+    localStorage.setItem(
+        "buyNowProduct",
+        JSON.stringify(buyProduct)
+    );
+
+    // 결제페이지 이동
+
+    location.href = "payment.html";
+
+}
+</script>
+<script>
+
+const loginUser =
+localStorage.getItem("loginUser");
+
+const topUtil =
+document.getElementById("top-util");
+
+// 로그인 상태
+
+if(loginUser){
+
+    topUtil.innerHTML = `
+    
+        <span>
+            ${loginUser}님 환영합니다
+        </span>
+
+        <a href="#"
+        onclick="logout()">
+            로그아웃
+        </a>
+
+        <a href="mypage.html">
+            마이페이지
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃 상태
+
+else{
+
+    topUtil.innerHTML = `
+    
+        <a href="login.html">
+            로그인
+        </a>
+
+        <a href="register.html">
+            회원가입
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃
+
+function logout(){
+
+    localStorage.removeItem("loginUser");
+
+    alert("로그아웃 되었습니다.");
+
+    location.reload();
+
+}
+
+</script>
+</body>
+</html>

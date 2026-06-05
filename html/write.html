@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>글쓰기</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Noto Sans KR', sans-serif;
+}
+
+.top-util{
+    display:flex;
+    justify-content:flex-end;
+    gap:15px;
+    padding:10px 50px;
+    font-size:12px;
+    background:#fff;
+    border-bottom:1px solid #eee;
+}
+
+body{
+    background:#f5f5f5;
+}
+
+a{
+    text-decoration:none;
+    color:inherit;
+}
+
+/* 헤더 */
+
+header{
+    background:#fff;
+    padding:20px 60px;
+    border-bottom:1px solid #eee;
+}
+
+.logo{
+    font-size:32px;
+    font-weight:900;
+}
+
+/* 컨테이너 */
+
+.container{
+    max-width:1000px;
+    margin:50px auto;
+    background:#fff;
+    padding:40px;
+}
+
+.title{
+    font-size:32px;
+    font-weight:900;
+    margin-bottom:40px;
+}
+
+/* 입력 */
+
+.input-group{
+    margin-bottom:25px;
+}
+
+.input-title{
+    margin-bottom:10px;
+    font-weight:bold;
+}
+
+input, textarea{
+    width:100%;
+    padding:15px;
+    border:1px solid #ddd;
+}
+
+textarea{
+    height:400px;
+    resize:none;
+}
+
+/* 버튼 */
+
+.btn-area{
+    display:flex;
+    justify-content:flex-end;
+    gap:10px;
+    margin-top:30px;
+}
+
+.btn{
+    padding:12px 24px;
+    border:none;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.cancel-btn{
+    background:#ddd;
+}
+
+.submit-btn{
+    background:#000;
+    color:#fff;
+}
+
+</style>
+</head>
+
+<body>
+    <div class="top-util" id="top-util">
+
+</div>
+
+<header>
+
+    <a href="index.html" class="logo">
+        YUSINSA
+    </a>
+
+</header>
+
+<div class="container">
+
+    <div class="title">
+        글쓰기
+    </div>
+
+    <div class="input-group">
+
+        <div class="input-title">
+            제목
+        </div>
+
+        <input type="text" id="title">
+
+    </div>
+
+    <div class="input-group">
+
+        <div class="input-title">
+            내용
+        </div>
+
+        <textarea id="content"></textarea>
+
+    </div>
+
+    <div class="input-group">
+
+    <div class="input-title">
+        리뷰 이미지
+    </div>
+
+    <input type="file" id="image-upload">
+
+</div>
+
+<div class="input-group">
+
+    <div class="input-title">
+        첨부파일
+    </div>
+
+    <input type="file" id="file-upload">
+
+</div>
+
+    <div class="btn-area">
+
+        <button class="btn cancel-btn"
+        onclick="location.href='board.html'">
+
+            취소
+
+        </button>
+
+        <button class="btn submit-btn"
+        onclick="writePost()">
+
+            등록
+
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+function writePost(){
+
+    const title =
+    document.getElementById("title").value;
+
+    const content =
+    document.getElementById("content").value;
+
+    const imageFile =
+document.getElementById("image-upload").files[0];
+
+const fileFile =
+document.getElementById("file-upload").files[0];
+
+    if(title === "" || content === ""){
+
+        alert("제목과 내용을 입력해주세요.");
+        return;
+
+    }
+
+    let posts =
+    JSON.parse(localStorage.getItem("posts")) || [];
+
+    const today = new Date();
+
+    const post = {
+
+    title:title,
+    content:content,
+    writer:"김태연",
+
+    image:
+    imageFile ? imageFile.name : "",
+
+    file:
+    fileFile ? fileFile.name : "",
+
+    views:0
+
+};
+
+    posts.push(post);
+
+    localStorage.setItem(
+        "posts",
+        JSON.stringify(posts)
+    );
+
+    alert("게시글이 등록되었습니다.");
+
+    location.href = "board.html";
+
+}
+
+</script>
+<script>
+
+const loginUser =
+localStorage.getItem("loginUser");
+
+const topUtil =
+document.getElementById("top-util");
+
+// 로그인 상태
+
+if(loginUser){
+
+    topUtil.innerHTML = `
+    
+        <span>
+            ${loginUser}님 환영합니다
+        </span>
+
+        <a href="#"
+        onclick="logout()">
+            로그아웃
+        </a>
+
+        <a href="mypage.html">
+            마이페이지
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃 상태
+
+else{
+
+    topUtil.innerHTML = `
+    
+        <a href="login.html">
+            로그인
+        </a>
+
+        <a href="register.html">
+            회원가입
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃
+
+function logout(){
+
+    localStorage.removeItem("loginUser");
+
+    alert("로그아웃 되었습니다.");
+
+    location.reload();
+
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YUSINSA 로그인</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Noto Sans KR', sans-serif;
+}
+
+a{
+    text-decoration:none;
+    color:inherit;
+}
+
+body{
+    min-height:100vh;
+    background:#fafafa;
+}
+
+/* 상단 유틸 */
+
+.top-util{
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    padding:12px 60px;
+    font-size:12px;
+    gap:18px;
+    border-bottom:1px solid #eee;
+    background:#fff;
+}
+
+.top-util a{
+    color:#666;
+    transition:0.2s;
+}
+
+.top-util a:hover{
+    color:#000;
+}
+
+/* 헤더 */
+
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:22px 60px;
+    background:#fff;
+}
+
+.logo{
+    font-size:32px;
+    font-weight:900;
+    letter-spacing:-2px;
+    transition:0.2s;
+}
+
+.logo:hover{
+    opacity:0.7;
+}
+
+/* 로그인 박스 */
+
+.container{
+    width:100%;
+    max-width:420px;
+    margin:100px auto;
+    background:#fff;
+    padding:45px;
+    border:1px solid #eee;
+}
+
+.container h2{
+    text-align:center;
+    margin-bottom:35px;
+    font-size:30px;
+    font-weight:900;
+}
+
+/* 입력창 */
+
+.input-group{
+    margin-bottom:15px;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    border:1px solid #ddd;
+    font-size:14px;
+    transition:0.2s;
+    background:#fff;
+}
+
+input:focus{
+    outline:none;
+    border:1px solid #000;
+}
+
+/* 옵션 */
+
+.login-option{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    font-size:13px;
+    color:#666;
+    margin-bottom:20px;
+}
+
+.login-option label{
+    display:flex;
+    align-items:center;
+    gap:5px;
+}
+
+/* 버튼 */
+
+button{
+    width:100%;
+    padding:15px;
+    border:none;
+    cursor:pointer;
+    font-size:15px;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+.login-btn{
+    background:#000;
+    color:#fff;
+    margin-bottom:12px;
+}
+
+.login-btn:hover{
+    background:#333;
+}
+
+.join-btn{
+    background:#fff;
+    color:#000;
+    border:1px solid #000;
+}
+
+.join-btn:hover{
+    background:#000;
+    color:#fff;
+}
+
+/* 메시지 */
+
+.message{
+    text-align:center;
+    font-size:14px;
+    margin-top:15px;
+    display:none;
+}
+
+.success{
+    color:#00a651;
+}
+
+.error{
+    color:#ff4d4d;
+}
+
+/* 하단 */
+
+footer{
+    text-align:center;
+    font-size:12px;
+    color:#aaa;
+    padding:30px 0;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- 상단 -->
+
+<div class="top-util" id="top-util">
+
+</div>
+
+<!-- 헤더 -->
+
+<header>
+
+    <a href="index.html" class="logo">
+        YUSINSA
+    </a>
+
+</header>
+
+<!-- 로그인 -->
+
+<div class="container">
+
+    <h2>로그인</h2>
+
+    <div class="input-group">
+        <input type="text" id="userid" placeholder="아이디">
+    </div>
+
+    <div class="input-group">
+        <input type="password" id="userpw" placeholder="비밀번호">
+    </div>
+
+    <div class="login-option">
+
+        <label>
+            <input type="checkbox">
+            로그인 상태 유지
+        </label>
+
+        <div class="find-links">
+    <a href="find-id.html">아이디 찾기</a> |
+    <a href="find-password.html">비밀번호 찾기</a>
+</div>
+
+    </div>
+
+    <button class="login-btn" onclick="login()">
+        로그인
+    </button>
+
+    <button class="join-btn" onclick="location.href='register.html'">
+        회원가입
+    </button>
+
+    <div id="successMsg" class="message success">
+        로그인 성공! 메인페이지로 이동합니다.
+    </div>
+
+    <div id="errorMsg" class="message error">
+        아이디 또는 비밀번호를 입력해주세요.
+    </div>
+
+</div>
+
+<!-- 푸터 -->
+
+<footer>
+    © 2026 YUSINSA. ALL RIGHTS RESERVED.
+</footer>
+
+<script>
+
+function login(){
+
+    const userid =
+    document.getElementById("userid").value;
+
+    const userpw =
+    document.getElementById("userpw").value;
+
+    // 저장된 회원정보 가져오기
+
+    const user =
+    JSON.parse(localStorage.getItem("user"));
+
+    // 관리자 로그인
+
+    if(userid === "admin" && userpw === "1234"){
+
+        const adminUser = {
+
+            nickname:"관리자",
+            role:"admin"
+
+        };
+
+        localStorage.setItem(
+            "loginUser",
+            JSON.stringify(adminUser)
+        );
+
+        alert("관리자 로그인 성공");
+
+        location.href = "index.html";
+
+        return;
+
+    }
+
+    // 회원가입 안 했을 때
+
+    if(!user){
+
+        alert("회원가입을 먼저 해주세요.");
+        return;
+
+    }
+
+    // 로그인 검사
+
+    if(
+        userid === user.userid
+        &&
+        userpw === user.userpw
+    ){
+
+        // 로그인 정보 저장
+
+        localStorage.setItem(
+            "loginUser",
+            JSON.stringify(user)
+        );
+
+        alert(user.nickname + "님 환영합니다!");
+
+        location.href = "index.html";
+
+    }
+
+    else{
+
+        alert("아이디 또는 비밀번호가 틀렸습니다.");
+
+    }
+
+}
+
+</script>
+<script>
+
+const loginUser =
+localStorage.getItem("loginUser");
+
+const topUtil =
+document.getElementById("top-util");
+
+// 로그인 상태
+
+if(loginUser){
+
+    topUtil.innerHTML = `
+    
+        <span>
+            ${loginUser}님 환영합니다
+        </span>
+
+        <a href="#"
+        onclick="logout()">
+            로그아웃
+        </a>
+
+        <a href="mypage.html">
+            마이페이지
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃 상태
+
+else{
+
+    topUtil.innerHTML = `
+    
+        <a href="login.html">
+            로그인
+        </a>
+
+        <a href="register.html">
+            회원가입
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃
+
+function logout(){
+
+    localStorage.removeItem("loginUser");
+
+    alert("로그아웃 되었습니다.");
+
+    location.reload();
+
+}
+
+</script>
+
+<input id="username">
+<input id="password">
+
+<button onclick="login()">로그인</button>
+
+<script>
+async function login() {
+
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    const response = await fetch("http://localhost:8081/api/login", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            username: username,
+            password: password
+        })
+    });
+
+    const result = await response.text();
+
+    alert(result);
+}
+</script>
+</body>
+</html>

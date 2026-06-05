@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>업데이트</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Noto Sans KR',sans-serif;
+}
+
+body{
+    background:#fff;
+}
+
+a{
+    text-decoration:none;
+    color:inherit;
+}
+
+ul{
+    list-style:none;
+}
+
+.top-util{
+    display:flex;
+    justify-content:flex-end;
+    gap:15px;
+    padding:10px 50px;
+    border-bottom:1px solid #eee;
+    font-size:12px;
+}
+
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px 50px;
+}
+
+.logo{
+    font-size:28px;
+    font-weight:900;
+}
+
+.search-bar{
+    position:relative;
+    width:400px;
+}
+
+.search-bar input{
+    width:100%;
+    padding:10px;
+    border:2px solid #000;
+}
+
+.search-btn{
+    position:absolute;
+    right:15px;
+    top:50%;
+    transform:translateY(-50%);
+    font-weight:bold;
+}
+
+.header-icons{
+    display:flex;
+    gap:20px;
+}
+
+nav{
+    padding:15px 50px;
+    border-bottom:1px solid #eee;
+}
+
+nav ul{
+    display:flex;
+    gap:30px;
+    font-weight:bold;
+}
+
+.container{
+    max-width:1400px;
+    margin:auto;
+    padding:50px;
+}
+
+.title{
+    font-size:42px;
+    font-weight:900;
+    margin-bottom:40px;
+}
+
+.product-grid{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:25px;
+}
+
+.product-card{
+    display:block;
+    transition:.3s;
+}
+
+.product-img{
+    position:relative;
+    height:260px;
+    overflow:hidden;
+    border-radius:10px;
+    background:#f4f4f4;
+}
+
+.product-img img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.new-badge{
+    position:absolute;
+    top:15px;
+    left:15px;
+    background:#00c853;
+    color:#fff;
+    padding:8px 14px;
+    font-size:12px;
+    font-weight:bold;
+    z-index:10;
+}
+
+.brand{
+    margin-top:15px;
+    font-weight:bold;
+}
+
+.name{
+    margin-top:8px;
+}
+
+.price{
+    margin-top:10px;
+    font-size:20px;
+    font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="top-util" id="top-util">
+
+</div>
+
+<header>
+
+<a href="index.html" class="logo">
+    YUSINSA
+</a>
+
+<div class="search-bar">
+<input type="text" placeholder="검색">
+<div class="search-btn">검색</div>
+</div>
+
+<div class="header-icons">
+
+    <a href="wishlist.html">
+        ❤️ 찜목록
+    </a>
+
+    <a href="cart.html">
+        🛒 장바구니
+    </a>
+
+</div>
+
+</header>
+
+<nav>
+<ul>
+<li><a href="ranking.html">랭킹</a></li>
+<li><a href="update.html">업데이트</a></li>
+<li><a href="coordi.html">코디</a></li>
+<li><a href="sale.html">세일</a></li>
+<li><a href="special.html">스페셜</a></li>
+<li><a href="brand.html">브랜드</a></li>
+</ul>
+</nav>
+
+<div class="container">
+
+<div class="title">NEW ARRIVAL</div>
+
+<div class="product-grid">
+
+<!-- update.html 추가 상품 10개 (사진/상품 정확히 맞춤) -->
+
+    <a href="product.html" class="product-card">
+    <div class="product-img">
+        <div class="new-badge">NEW</div>
+        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?q=80&w=1200">
+    </div>
+    <div class="brand">NIKE</div>
+    <div class="name">에어맥스 270 스니커즈</div>
+    <div class="price">139,000원
+</div>
+</a>
+
+    <a href="product.html" class="product-card">
+    <div class="product-img">
+        <div class="new-badge">NEW</div>
+        <img src="https://images.unsplash.com/photo-1521572267360-ee0c2909d518?q=80&w=1200">
+    </div>
+    <div class="brand">MUSINSA STANDARD</div>
+    <div class="name">오버핏 코튼 반팔티</div>
+    <div class="price">19,900원
+</div>
+</a>
+
+    <a href="product.html" class="product-card">
+    <div class="product-img">
+        <div class="new-badge">NEW</div>
+        <img src="https://images.unsplash.com/photo-1503341504253-dff4815485f1?q=80&w=1200">
+    </div>
+    <div class="brand">COVERNAT</div>
+    <div class="name">헤비웨이트 후드티</div>
+    <div class="price">64,000원
+</div>
+</a>
+
+    <a href="product.html" class="product-card">
+    <div class="product-img">
+        <div class="new-badge">NEW</div>
+        <img src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?q=80&w=1200">
+    </div>
+    <div class="brand">CODEGRAPHY</div>
+    <div class="name">루즈 와이드 데님팬츠</div>
+    <div class="price">58,000원
+</div>
+</a>
+
+    <a href="product.html" class="product-card">
+    <div class="product-img">
+        <div class="new-badge">NEW</div>
+        <img src="https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77?q=80&w=1200">
+    </div>
+    <div class="brand">ADIDAS</div>
+    <div class="name">삼선 트레이닝 팬츠</div>
+    <div class="price">72,000원
+</div>
+</a>
+
+    <a href="product.html" class="product-card">
+    <div class="product-img">
+        <div class="new-badge">NEW</div>
+        <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=1200">
+    </div>
+    <div class="brand">MARDI</div>
+    <div class="name">크롭 니트 스웨터</div>
+    <div class="price">79,000원
+</div>
+</a>
+
+    <a href="product.html" class="product-card">
+    <div class="product-img">
+        <div class="new-badge">NEW</div>
+        <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?q=80&w=1200">
+    </div>
+    <div class="brand">DRAW FIT</div>
+    <div class="name">미니멀 블랙 셔츠</div>
+    <div class="price">54,000원
+</div>
+</a>
+
+    <a href="product.html" class="product-card">
+    <div class="product-img">
+        <div class="new-badge">NEW</div>
+        <img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?q=80&w=1200">
+    </div>
+    <div class="brand">ZARA</div>
+    <div class="name">슬림핏 블레이저 자켓</div>
+    <div class="price">119,000원
+</div>
+</a>
+
+    <a href="product.html" class="product-card">
+    <div class="product-img">
+        <div class="new-badge">NEW</div>
+        <img src="https://images.unsplash.com/photo-1523398002811-999ca8dec234?q=80&w=1200">
+    </div>
+    <div class="brand">LEE</div>
+    <div class="name">오버핏 데님 자켓</div>
+    <div class="price">84,000원
+</div>
+</a>
+
+    <a href="product.html" class="product-card">
+    <div class="product-img">
+        <div class="new-badge">NEW</div>
+        <img src="https://images.unsplash.com/photo-1495105787522-5334e3ffa0ef?q=80&w=1200">
+    </div>
+    <div class="brand">VANS</div>
+    <div class="name">올드스쿨 블랙 스니커즈</div>
+    <div class="price">89,000원
+</div>
+</a>
+
+</div>
+
+</div>
+<script>
+
+const loginUser =
+localStorage.getItem("loginUser");
+
+const topUtil =
+document.getElementById("top-util");
+
+// 로그인 상태
+
+if(loginUser){
+
+    topUtil.innerHTML = `
+    
+        <span>
+            ${loginUser}님 환영합니다
+        </span>
+
+        <a href="#"
+        onclick="logout()">
+            로그아웃
+        </a>
+
+        <a href="mypage.html">
+            마이페이지
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃 상태
+
+else{
+
+    topUtil.innerHTML = `
+    
+        <a href="login.html">
+            로그인
+        </a>
+
+        <a href="register.html">
+            회원가입
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃
+
+function logout(){
+
+    localStorage.removeItem("loginUser");
+
+    alert("로그아웃 되었습니다.");
+
+    location.reload();
+
+}
+
+</script>
+</body>
+</html>
