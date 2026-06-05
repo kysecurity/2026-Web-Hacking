@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>게시글 보기</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Noto Sans KR', sans-serif;
+}
+
+.top-util{
+    display:flex;
+    justify-content:flex-end;
+    gap:15px;
+    padding:10px 50px;
+    font-size:12px;
+    background:#fff;
+    border-bottom:1px solid #eee;
+}
+
+body{
+    background:#f5f5f5;
+}
+
+a{
+    text-decoration:none;
+    color:inherit;
+}
+
+/* 헤더 */
+
+header{
+    background:#fff;
+    padding:20px 60px;
+    border-bottom:1px solid #eee;
+}
+
+.logo{
+    font-size:32px;
+    font-weight:900;
+}
+
+/* 컨테이너 */
+
+.container{
+    max-width:1000px;
+    margin:50px auto;
+    background:#fff;
+    padding:40px;
+}
+
+/* 제목 */
+
+.post-title{
+    font-size:32px;
+    font-weight:900;
+    margin-bottom:20px;
+}
+
+/* 정보 */
+
+.post-info{
+    display:flex;
+    gap:20px;
+    color:#777;
+    padding-bottom:20px;
+    border-bottom:1px solid #eee;
+    margin-bottom:30px;
+}
+
+/* 내용 */
+
+.post-content{
+    min-height:300px;
+    line-height:2;
+    white-space:pre-wrap;
+}
+
+/* 버튼 */
+
+.btn-area{
+    margin-top:40px;
+    text-align:right;
+}
+
+.btn{
+    padding:12px 24px;
+    background:#000;
+    color:#fff;
+    border:none;
+    cursor:pointer;
+}
+
+</style>
+</head>
+
+<body>
+    <div class="top-util" id="top-util">
+
+</div>
+
+<header>
+
+    <a href="index.html" class="logo">
+        YUSINSA
+    </a>
+
+</header>
+
+<div class="container">
+
+    <div class="post-title" id="post-title"></div>
+
+    <div class="post-info">
+
+        <div id="post-writer"></div>
+
+        <div id="post-date"></div>
+
+        <div id="post-views"></div>
+
+    </div>
+
+    <div class="post-content" id="post-content"></div>
+
+<div id="file-area"></div>
+
+<div id="admin-area"></div>
+
+<div class="btn-area">
+
+    <button class="btn"
+    onclick="location.href='board.html'">
+
+        목록으로
+
+    </button>
+
+</div>
+
+</div>
+
+<script>
+
+const post =
+JSON.parse(localStorage.getItem("viewPost"));
+
+document.getElementById("post-title").innerText =
+post.title;
+
+document.getElementById("post-writer").innerText =
+"작성자 : " + post.writer;
+
+document.getElementById("post-date").innerText =
+"작성일 : " + post.date;
+
+document.getElementById("post-views").innerText =
+"조회수 : " + post.views;
+
+document.getElementById("post-content").innerText =
+post.content;
+
+// 첨부파일 영역
+
+const fileArea =
+document.getElementById("file-area");
+
+if(post.file){
+
+    fileArea.innerHTML = `
+    
+        <div style="
+            margin-top:40px;
+            padding-top:20px;
+            border-top:1px solid #eee;
+        ">
+
+            📎 첨부파일
+            
+            <button onclick="downloadFile()"
+            style="
+                margin-left:10px;
+                padding:8px 14px;
+                cursor:pointer;
+            ">
+                다운로드
+            </button>
+
+        </div>
+    
+    `;
+
+}
+
+// 다운로드
+
+function downloadFile(){
+
+    alert("파일 다운로드 기능 예시입니다.");
+
+}
+
+// 로그인 유저
+
+const loginUser =
+JSON.parse(localStorage.getItem("loginUser"));
+
+// 관리자 버튼
+
+if(loginUser && loginUser.role === "admin"){
+
+    document.getElementById("admin-area")
+    .innerHTML = `
+    
+        <button onclick="deletePost()"
+        style="
+            margin-top:30px;
+            padding:12px 20px;
+            background:red;
+            color:white;
+            border:none;
+            cursor:pointer;
+        ">
+            게시글 삭제
+        </button>
+    
+    `;
+
+}
+
+// 게시글 삭제
+
+function deletePost(){
+
+    let posts =
+    JSON.parse(localStorage.getItem("posts")) || [];
+
+    posts = posts.filter(p =>
+
+        !(p.title === post.title
+        && p.date === post.date)
+
+    );
+
+    localStorage.setItem(
+        "posts",
+        JSON.stringify(posts)
+    );
+
+    alert("게시글 삭제 완료");
+
+    location.href = "board.html";
+
+}
+
+</script>
+
+<script>
+
+const loginUser =
+localStorage.getItem("loginUser");
+
+const topUtil =
+document.getElementById("top-util");
+
+// 로그인 상태
+
+if(loginUser){
+
+    topUtil.innerHTML = `
+    
+        <span>
+            ${loginUser}님 환영합니다
+        </span>
+
+        <a href="#"
+        onclick="logout()">
+            로그아웃
+        </a>
+
+        <a href="mypage.html">
+            마이페이지
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃 상태
+
+else{
+
+    topUtil.innerHTML = `
+    
+        <a href="login.html">
+            로그인
+        </a>
+
+        <a href="register.html">
+            회원가입
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃
+
+function logout(){
+
+    localStorage.removeItem("loginUser");
+
+    alert("로그아웃 되었습니다.");
+
+    location.reload();
+
+}
+
+</script>
+
+</body>
+
+</html>

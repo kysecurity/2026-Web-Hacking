@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YUSINSA 회원가입</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Noto Sans KR', sans-serif;
+}
+
+a{
+    text-decoration:none;
+    color:inherit;
+}
+
+body{
+    min-height:100vh;
+    background:#fafafa;
+}
+
+/* 상단 유틸 */
+
+.top-util{
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    padding:12px 60px;
+    font-size:12px;
+    gap:18px;
+    border-bottom:1px solid #eee;
+    background:#fff;
+}
+
+.top-util a{
+    color:#666;
+    transition:0.2s;
+}
+
+.top-util a:hover{
+    color:#000;
+}
+
+/* 헤더 */
+
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:22px 60px;
+    background:#fff;
+}
+
+.logo{
+    font-size:32px;
+    font-weight:900;
+    letter-spacing:-2px;
+    transition:0.2s;
+}
+
+.logo:hover{
+    opacity:0.7;
+}
+
+/* 회원가입 박스 */
+
+.container{
+    width:100%;
+    max-width:460px;
+    margin:80px auto;
+    background:#fff;
+    padding:45px;
+    border:1px solid #eee;
+}
+
+.container h2{
+    text-align:center;
+    margin-bottom:35px;
+    font-size:30px;
+    font-weight:900;
+}
+
+/* 입력창 */
+
+.input-group{
+    margin-bottom:15px;
+}
+
+.input-title{
+    font-size:14px;
+    font-weight:700;
+    margin-bottom:8px;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    border:1px solid #ddd;
+    font-size:14px;
+    transition:0.2s;
+    background:#fff;
+}
+
+input:focus{
+    outline:none;
+    border:1px solid #000;
+}
+
+/* 약관 */
+
+.agree-box{
+    margin-top:10px;
+    margin-bottom:25px;
+    font-size:13px;
+    color:#555;
+}
+
+.agree-box label{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:10px;
+}
+
+/* 버튼 */
+
+button{
+    width:100%;
+    padding:15px;
+    border:none;
+    cursor:pointer;
+    font-size:15px;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+.join-btn{
+    background:#000;
+    color:#fff;
+    margin-bottom:12px;
+}
+
+.join-btn:hover{
+    background:#333;
+}
+
+.login-btn{
+    background:#fff;
+    color:#000;
+    border:1px solid #000;
+}
+
+.login-btn:hover{
+    background:#000;
+    color:#fff;
+}
+
+/* 하단 링크 */
+
+.sub-link{
+    margin-top:25px;
+    text-align:center;
+    font-size:13px;
+    color:#888;
+}
+
+.sub-link a{
+    transition:0.2s;
+}
+
+.sub-link a:hover{
+    color:#000;
+}
+
+/* 푸터 */
+
+footer{
+    text-align:center;
+    font-size:12px;
+    color:#aaa;
+    padding:30px 0;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- 상단 -->
+
+<div class="top-util" id="top-util">
+
+</div>
+
+<!-- 헤더 -->
+
+<header>
+
+    <a href="index.html" class="logo">
+        YUSINSA
+    </a>
+
+</header>
+
+<!-- 회원가입 -->
+
+<div class="container">
+
+    <h2>회원가입</h2>
+
+    <!-- 아이디 -->
+
+<div class="input-group">
+    <div class="input-title">아이디</div>
+    <input type="text" id="userid" placeholder="아이디 입력">
+</div>
+
+<!-- 비밀번호 -->
+
+<div class="input-group">
+    <div class="input-title">비밀번호</div>
+    <input type="password" id="userpw" placeholder="비밀번호 입력">
+</div>
+
+<!-- 비밀번호 확인 -->
+
+<div class="input-group">
+    <div class="input-title">비밀번호 확인</div>
+    <input type="password" id="userpwcheck" placeholder="비밀번호 다시 입력">
+</div>
+
+<!-- 닉네임 -->
+
+<div class="input-group">
+    <div class="input-title">닉네임</div>
+    <input type="text" id="nickname" placeholder="닉네임 입력">
+</div>
+
+    <div class="input-group">
+        <div class="input-title">이름</div>
+        <input type="text" placeholder="이름 입력">
+    </div>
+
+    <div class="input-group">
+        <div class="input-title">이메일</div>
+        <input type="email" placeholder="이메일 입력">
+    </div>
+
+    <div class="input-group">
+        <div class="input-title">휴대폰 번호</div>
+        <input type="text" placeholder="010-0000-0000">
+    </div>
+
+    <!-- 약관 -->
+
+    <div class="agree-box">
+
+        <label>
+            <input type="checkbox">
+            이용약관 동의
+        </label>
+
+        <label>
+            <input type="checkbox">
+            개인정보 수집 및 이용 동의
+        </label>
+
+        <label>
+            <input type="checkbox">
+            이벤트/마케팅 수신 동의 (선택)
+        </label>
+
+    </div>
+
+    <!-- 버튼 -->
+
+    <button class="join-btn" onclick="register()">
+    회원가입
+</button>
+
+    <button class="login-btn" onclick="location.href='login.html'">
+        로그인 하러가기
+    </button>
+
+    <div class="sub-link">
+        이미 회원이신가요?
+        <a href="login.html">로그인 하기</a>
+    </div>
+
+</div>
+
+<!-- 푸터 -->
+
+<footer>
+    © 2026 YUSINSA. ALL RIGHTS RESERVED.
+</footer>
+<script>
+
+function register(){
+
+    const userid =
+    document.getElementById("userid").value;
+
+    const userpw =
+    document.getElementById("userpw").value;
+
+    const nickname =
+    document.getElementById("nickname").value;
+
+    if(userid === "" || userpw === "" || nickname === ""){
+
+        alert("모든 정보를 입력해주세요.");
+        return;
+
+    }
+
+    // 회원 객체 생성
+
+    const user = {
+
+        userid: userid,
+        userpw: userpw,
+        nickname: nickname,
+
+        role: "user"
+
+    };
+
+    // 회원정보 저장
+
+    localStorage.setItem(
+        "user",
+        JSON.stringify(user)
+    );
+
+    alert("회원가입 완료!");
+
+    location.href = "login.html";
+
+}
+
+</script>
+<script>
+
+function register(){
+
+    const userid = document.getElementById("userid").value;
+    const userpw = document.getElementById("userpw").value;
+    const userpwcheck = document.getElementById("userpwcheck").value;
+    const nickname = document.getElementById("nickname").value;
+
+    // 빈칸 체크
+
+    if(userid === "" || userpw === "" || userpwcheck === "" || nickname === ""){
+
+        alert("모든 정보를 입력해주세요.");
+        return;
+
+    }
+
+    // 비밀번호 확인
+
+    if(userpw !== userpwcheck){
+
+        alert("비밀번호가 일치하지 않습니다.");
+        return;
+
+    }
+
+    // 회원정보 저장
+
+    localStorage.setItem("userid", userid);
+    localStorage.setItem("userpw", userpw);
+    localStorage.setItem("nickname", nickname);
+
+    alert("회원가입 완료!");
+
+    // 로그인 페이지 이동
+
+    location.href = "login.html";
+
+}
+
+</script>
+<script>
+
+const loginUser =
+localStorage.getItem("loginUser");
+
+const topUtil =
+document.getElementById("top-util");
+
+// 로그인 상태
+
+if(loginUser){
+
+    topUtil.innerHTML = `
+    
+        <span>
+            ${loginUser}님 환영합니다
+        </span>
+
+        <a href="#"
+        onclick="logout()">
+            로그아웃
+        </a>
+
+        <a href="mypage.html">
+            마이페이지
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃 상태
+
+else{
+
+    topUtil.innerHTML = `
+    
+        <a href="login.html">
+            로그인
+        </a>
+
+        <a href="register.html">
+            회원가입
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃
+
+function logout(){
+
+    localStorage.removeItem("loginUser");
+
+    alert("로그아웃 되었습니다.");
+
+    location.reload();
+
+}
+
+</script>
+
+<input id="username">
+<input id="password" type="password">
+
+<button onclick="register()">회원가입</button>
+
+<script>
+async function register() {
+
+    const username = document.getElementById("username").value;
+    const password = document.getElementById("password").value;
+
+    const response = await fetch("http://localhost:8081/api/register", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            username: username,
+            password: password
+        })
+    });
+
+    const result = await response.text();
+
+    alert(result);
+}
+</script>
+</body>
+</html>

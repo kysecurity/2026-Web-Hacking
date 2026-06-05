@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YUSINSA 게시판</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Noto Sans KR', sans-serif; }
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+
+/* 상단 유틸 */
+.top-util{
+    display:flex;
+    justify-content:flex-end;
+    gap:15px;
+    padding:10px 50px;
+    font-size:12px;
+    background:#fff;
+    border-bottom:1px solid #eee;
+}
+.top-util span { font-weight: bold; }
+
+/* 헤더 */
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 50px;
+}
+.logo { font-size: 28px; font-weight: 900; }
+
+/* 네비 */
+nav {
+    padding: 15px 50px;
+    border-bottom: 1px solid #eee;
+}
+nav ul { display: flex; gap: 30px; font-weight: bold; }
+nav ul li.active { color: #ff4d4d; }
+
+/* 컨테이너 */
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 60px 20px;
+}
+
+/* 제목 */
+.section-title {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+.section-title h2 {
+    font-size: 24px;
+}
+
+/* 게시판 테이블 */
+.board-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.board-table th, .board-table td {
+    border-bottom: 1px solid #eee;
+    padding: 12px;
+    text-align: center;
+}
+
+.board-table th {
+    background: #f9f9f9;
+}
+
+.board-title {
+    text-align: left;
+}
+
+/* 버튼 */
+.btn-area {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 20px;
+}
+
+.btn {
+    padding: 10px 20px;
+    background: black;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+/* 검색 */
+.search-box {
+    display: flex;
+    gap: 10px;
+}
+
+.search-box input {
+    padding: 8px;
+    border: 1px solid #ccc;
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-util" id="top-util">
+
+</div>
+
+<header>
+    <a href="index.html" class="logo">
+    YUSINSA
+</a>
+</header>
+
+<nav>
+    <ul>
+        <li>랭킹</li>
+        <li class="active">게시판</li>
+        <li>코디</li>
+    </ul>
+</nav>
+
+<div class="container">
+
+<div class="section-title">
+    <h2>게시판</h2>
+</div>
+
+<table class="board-table">
+
+<tr>
+<th>번호</th>
+<th>제목</th>
+<th>작성자</th>
+<th>작성일</th>
+<th>조회수</th>
+</tr>
+
+<tbody id="board-list">
+
+</tbody>
+
+</table>
+
+<div class="btn-area">
+
+<div class="search-box">
+    <input type="text" id="search-input" placeholder="검색어 입력">
+    <button class="btn" onclick="searchPost()">
+    검색
+</button>
+</div>
+
+<button class="btn"
+onclick="location.href='write.html'">
+    글쓰기
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+let posts =
+JSON.parse(localStorage.getItem("posts")) || [];
+
+const boardList =
+document.getElementById("board-list");
+
+// 게시글 출력 함수
+
+function renderPosts(postArray){
+
+    boardList.innerHTML = "";
+
+    // 게시글 없을 때
+
+    if(postArray.length === 0){
+
+        boardList.innerHTML = `
+        
+            <tr>
+
+                <td colspan="5">
+                    게시글이 없습니다.
+                </td>
+
+            </tr>
+        
+        `;
+
+        return;
+
+    }
+
+    // 게시글 출력
+
+    postArray.reverse().forEach((post,index)=>{
+
+        boardList.innerHTML += `
+        
+            <tr>
+
+                <td>${postArray.length - index}</td>
+
+                <td class="board-title"
+                onclick="viewPost(${index})"
+                style="cursor:pointer;">
+
+                    ${post.title}
+
+                </td>
+
+                <td>${post.writer}</td>
+
+                <td>${post.date}</td>
+
+                <td>${post.views}</td>
+
+            </tr>
+        
+        `;
+
+    });
+
+}
+
+// 게시글 보기
+
+function viewPost(index){
+
+    posts[index].views += 1;
+
+    localStorage.setItem(
+        "posts",
+        JSON.stringify(posts)
+    );
+
+    localStorage.setItem(
+        "viewPost",
+        JSON.stringify(posts[index])
+    );
+
+    location.href = "view.html";
+
+}
+
+// 검색
+
+function searchPost(){
+
+    const keyword =
+    document.getElementById("search-input")
+    .value
+    .toLowerCase();
+
+    const filtered = posts.filter(post =>
+
+        post.title.toLowerCase().includes(keyword)
+
+    );
+
+    renderPosts(filtered);
+
+}
+
+// 첫 출력
+
+renderPosts([...posts]);
+
+</script>
+<script>
+
+const loginUser =
+localStorage.getItem("loginUser");
+
+const topUtil =
+document.getElementById("top-util");
+
+// 로그인 상태
+
+if(loginUser){
+
+    topUtil.innerHTML = `
+    
+        <span>
+            ${loginUser}님 환영합니다
+        </span>
+
+        <a href="#"
+        onclick="logout()">
+            로그아웃
+        </a>
+
+        <a href="mypage.html">
+            마이페이지
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃 상태
+
+else{
+
+    topUtil.innerHTML = `
+    
+        <a href="login.html">
+            로그인
+        </a>
+
+        <a href="register.html">
+            회원가입
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃
+
+function logout(){
+
+    localStorage.removeItem("loginUser");
+
+    alert("로그아웃 되었습니다.");
+
+    location.reload();
+
+}
+
+</script>
+</body>
+</html>

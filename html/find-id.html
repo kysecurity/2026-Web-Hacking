@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+<meta charset="UTF-8">
+<title>아이디 찾기</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Noto Sans KR', sans-serif;
+}
+
+body{
+    background:#fff;
+}
+
+/* ===== 상단 ===== */
+.top-util{
+    display:flex;
+    justify-content:flex-end;
+    gap:15px;
+    padding:10px 50px;
+    font-size:12px;
+    border-bottom:1px solid #eee;
+}
+
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px 50px;
+}
+
+.logo{
+    font-size:28px;
+    font-weight:900;
+}
+
+a{
+    text-decoration:none;
+    color:#111;
+}
+
+/* ===== 박스 ===== */
+.box{
+    width:380px;
+    margin:100px auto;
+    padding:30px;
+    border:1px solid #eee;
+    border-radius:10px;
+    text-align:center;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin-bottom:10px;
+    border:1px solid #ddd;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    background:#000;
+    color:#fff;
+    border:none;
+    cursor:pointer;
+    margin-top:10px;
+}
+
+.small{
+    display:block;
+    margin-top:10px;
+    font-size:12px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="top-util" id="top-util"></div>
+
+<header>
+    <a href="index.html" class="logo">YUSINSA</a>
+</header>
+
+<div class="box">
+
+<h2>아이디 찾기</h2>
+
+<input type="text" placeholder="이름">
+<input type="email" placeholder="이메일">
+
+<button onclick="findId()">아이디 찾기</button>
+
+<a class="small" href="login.html">로그인으로 돌아가기</a>
+
+</div>
+
+<script>
+
+function findId(){
+    alert("DB 연결 후 아이디 반환");
+}
+
+/* header login */
+const loginUser = localStorage.getItem("loginUser");
+const topUtil = document.getElementById("top-util");
+
+if(loginUser){
+    topUtil.innerHTML = `
+        <span>${loginUser}님</span>
+        <a href="#" onclick="logout()">로그아웃</a>
+        <a href="customer.html">고객센터</a>
+    `;
+}else{
+    topUtil.innerHTML = `
+        <a href="login.html">로그인</a>
+        <a href="register.html">회원가입</a>
+        <a href="customer.html">고객센터</a>
+    `;
+}
+
+function logout(){
+    localStorage.removeItem("loginUser");
+    location.reload();
+}
+
+</script>
+
+</body>
+</html>

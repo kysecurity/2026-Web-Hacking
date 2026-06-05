@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YUSINSA 글쓰기</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Noto Sans KR', sans-serif; }
+a { text-decoration: none; color: inherit; }
+ul { list-style: none; }
+
+/* 상단 */
+.top-util {
+    display: flex;
+    justify-content: flex-end;
+    padding: 10px 50px;
+    font-size: 12px;
+    gap: 15px;
+    border-bottom: 1px solid #eee;
+}
+.top-util span { font-weight: bold; }
+
+/* 헤더 */
+header {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px 50px;
+}
+.logo { font-size: 28px; font-weight: 900; }
+
+/* 네비 */
+nav {
+    padding: 15px 50px;
+    border-bottom: 1px solid #eee;
+}
+nav ul { display: flex; gap: 30px; font-weight: bold; }
+nav ul li.active { color: #ff4d4d; }
+
+/* 컨테이너 */
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 60px 20px;
+}
+
+/* 제목 */
+h2 {
+    font-size: 24px;
+    margin-bottom: 30px;
+}
+
+/* 입력 */
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: bold;
+}
+
+input[type="text"], textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+}
+
+textarea {
+    height: 200px;
+    resize: none;
+}
+
+/* 파일 업로드 */
+.file-box {
+    border: 1px dashed #ccc;
+    padding: 20px;
+    text-align: center;
+    background: #fafafa;
+}
+
+/* 버튼 */
+.btn-area {
+    margin-top: 30px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.btn {
+    padding: 12px 25px;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background: black;
+    color: white;
+}
+
+.btn-cancel {
+    background: #ddd;
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-util" id="top-util">
+
+</div>
+
+<header>
+    <a href="index.html" class="logo">
+    YUSINSA
+</a>
+</header>
+
+<nav>
+    <ul>
+        <li>랭킹</li>
+        <li class="active">게시판</li>
+        <li>코디</li>
+    </ul>
+</nav>
+
+<div class="container">
+
+<h2>글쓰기</h2>
+
+<div class="form-group">
+    <label>제목</label>
+    <input type="text" placeholder="제목을 입력하세요">
+</div>
+
+<div class="form-group">
+    <label>내용</label>
+    <textarea placeholder="내용을 입력하세요"></textarea>
+</div>
+
+<div class="form-group">
+    <label>파일 첨부</label>
+    <div class="file-box">
+        파일을 선택하세요<br>
+        <input type="file">
+    </div>
+</div>
+
+<div class="btn-area">
+    <button class="btn btn-cancel">취소</button>
+    <button class="btn btn-primary">등록</button>
+</div>
+
+</div>
+<script>
+
+const loginUser =
+localStorage.getItem("loginUser");
+
+const topUtil =
+document.getElementById("top-util");
+
+// 로그인 상태
+
+if(loginUser){
+
+    topUtil.innerHTML = `
+    
+        <span>
+            ${loginUser}님 환영합니다
+        </span>
+
+        <a href="#"
+        onclick="logout()">
+            로그아웃
+        </a>
+
+        <a href="mypage.html">
+            마이페이지
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃 상태
+
+else{
+
+    topUtil.innerHTML = `
+    
+        <a href="login.html">
+            로그인
+        </a>
+
+        <a href="register.html">
+            회원가입
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃
+
+function logout(){
+
+    localStorage.removeItem("loginUser");
+
+    alert("로그아웃 되었습니다.");
+
+    location.reload();
+
+}
+
+</script>
+</body>
+</html>

@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>결제하기</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Noto Sans KR', sans-serif;
+}
+
+body{
+    background:#f5f5f5;
+}
+
+a{
+    text-decoration:none;
+    color:inherit;
+}
+
+/* 헤더 */
+
+header{
+    background:#fff;
+    padding:20px 60px;
+    border-bottom:1px solid #eee;
+}
+
+.logo{
+    font-size:32px;
+    font-weight:900;
+}
+
+/* 컨테이너 */
+
+.container{
+    max-width:700px;
+    margin:50px auto;
+    background:#fff;
+    padding:40px;
+}
+
+.title{
+    font-size:32px;
+    font-weight:900;
+    margin-bottom:40px;
+}
+
+/* 입력 */
+
+.input-group{
+    margin-bottom:25px;
+}
+
+.input-title{
+    margin-bottom:10px;
+    font-weight:bold;
+}
+
+input, select{
+    width:100%;
+    padding:15px;
+    border:1px solid #ddd;
+}
+
+/* 총 금액 */
+
+.total{
+    margin-top:30px;
+    font-size:28px;
+    font-weight:900;
+    text-align:right;
+}
+
+/* 버튼 */
+
+.pay-btn{
+    width:100%;
+    margin-top:40px;
+    padding:18px;
+    background:#000;
+    color:#fff;
+    border:none;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.pay-btn:hover{
+    background:#333;
+}
+
+</style>
+</head>
+
+<body>
+    <div class="top-util" id="top-util">
+
+</div>
+
+<header>
+
+    <a href="index.html" class="logo">
+        YUSINSA
+    </a>
+
+</header>
+
+<div class="container">
+
+    <div class="title">
+        주문 / 결제
+    </div>
+
+    <!-- 주문자 정보 -->
+
+    <div class="input-group">
+
+        <div class="input-title">
+            주문자명
+        </div>
+
+        <input type="text" placeholder="이름 입력">
+
+    </div>
+
+    <div class="input-group">
+
+        <div class="input-title">
+            연락처
+        </div>
+
+        <input type="text" placeholder="010-0000-0000">
+
+    </div>
+
+    <div class="input-group">
+
+        <div class="input-title">
+            배송지
+        </div>
+
+        <input type="text" placeholder="주소 입력">
+
+    </div>
+
+    <!-- 결제수단 -->
+
+    <div class="input-group">
+
+        <div class="input-title">
+            결제수단
+        </div>
+
+        <select>
+
+            <option>신용카드</option>
+            <option>카카오페이</option>
+            <option>네이버페이</option>
+            <option>무통장입금</option>
+
+        </select>
+
+    </div>
+
+    <!-- 총 금액 -->
+
+    <div class="total" id="total-price">
+        총 결제금액 : 0원
+    </div>
+
+    <!-- 버튼 -->
+
+    <button class="pay-btn"
+    onclick="payment()">
+
+        결제하기
+
+    </button>
+
+</div>
+
+<script>
+
+// 총 금액 계산
+
+let cart =
+JSON.parse(localStorage.getItem("cart")) || [];
+
+let total = 0;
+
+cart.forEach(item => {
+
+    total += item.price * item.quantity;
+
+});
+
+document.getElementById("total-price").innerText =
+"총 결제금액 : " + total.toLocaleString() + "원";
+
+// 결제
+
+function payment(){
+
+    if(cart.length === 0){
+
+        alert("장바구니가 비어있습니다.");
+        return;
+
+    }
+
+    alert("결제가 완료되었습니다!");
+
+    // 장바구니 비우기
+
+    localStorage.removeItem("cart");
+localStorage.removeItem("buyNowProduct");
+
+    // 메인페이지 이동
+
+    location.href = "index.html";
+
+}
+
+</script>
+<script>
+
+const loginUser =
+localStorage.getItem("loginUser");
+
+const topUtil =
+document.getElementById("top-util");
+
+// 로그인 상태
+
+if(loginUser){
+
+    topUtil.innerHTML = `
+    
+        <span>
+            ${loginUser}님 환영합니다
+        </span>
+
+        <a href="#"
+        onclick="logout()">
+            로그아웃
+        </a>
+
+        <a href="mypage.html">
+            마이페이지
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃 상태
+
+else{
+
+    topUtil.innerHTML = `
+    
+        <a href="login.html">
+            로그인
+        </a>
+
+        <a href="register.html">
+            회원가입
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃
+
+function logout(){
+
+    localStorage.removeItem("loginUser");
+
+    alert("로그아웃 되었습니다.");
+
+    location.reload();
+
+}
+
+</script>
+</body>
+</html>

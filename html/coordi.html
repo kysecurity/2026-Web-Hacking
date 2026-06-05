@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+<meta charset="UTF-8">
+<title>코디</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:sans-serif;
+}
+
+body{
+background:#000;
+color:#fff;
+}
+
+.top-util{
+display:flex;
+justify-content:flex-end;
+gap:15px;
+padding:10px 50px;
+font-size:12px;
+background:#111;
+}
+
+header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:20px 50px;
+background:#000;
+}
+
+.logo{
+font-size:28px;
+font-weight:900;
+}
+
+.search-bar{
+display:flex;
+align-items:center;
+width:420px;
+height:45px;
+background:#fff;
+border-radius:4px;
+overflow:hidden;
+}
+
+.search-bar input{
+flex:1;
+height:100%;
+border:none;
+outline:none;
+padding:0 15px;
+font-size:15px;
+background:#fff;
+color:#000;
+}
+
+.search-btn{
+width:90px;
+height:100%;
+background:#fff;
+color:#000;
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:bold;
+cursor:pointer;
+border-left:1px solid #ddd;
+transition:.2s;
+}
+
+.search-btn:hover{
+background:#f5f5f5;
+}
+
+nav ul{
+display:flex;
+gap:30px;
+list-style:none;
+}
+
+a{
+text-decoration:none;
+color:#fff;
+font-weight:bold;
+}
+
+.coordi{
+position:relative;
+}
+
+.coordi img{
+width:100%;
+height:100vh;
+object-fit:cover;
+opacity:.7;
+}
+
+.text{
+position:absolute;
+bottom:80px;
+left:80px;
+}
+
+.text h1{
+font-size:80px;
+margin-bottom:20px;
+}
+
+.text p{
+font-size:28px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="top-util" id="top-util">
+
+</div>
+
+<header>
+
+<a href="index.html" class="logo">
+    YUSINSA
+</a>
+
+<div class="search-bar">
+<input type="text" placeholder="검색">
+<div class="search-btn">검색</div>
+</div>
+
+<div class="header-icons">
+
+    <a href="wishlist.html">
+        ❤️ 찜목록
+    </a>
+
+    <a href="cart.html">
+        🛒 장바구니
+    </a>
+
+</div>
+
+<nav>
+
+<ul>
+<li><a href="ranking.html">랭킹</a></li>
+<li><a href="update.html">업데이트</a></li>
+<li><a href="coordi.html">코디</a></li>
+<li><a href="sale.html">세일</a></li>
+<li><a href="special.html">스페셜</a></li>
+<li><a href="brand.html">브랜드</a></li>
+</ul>
+
+</nav>
+
+</header>
+
+<section class="coordi">
+
+<img src="https://images.unsplash.com/photo-1496747611176-843222e1e57c?q=80&w=1600">
+
+<div class="text">
+
+<h1>MINIMAL STREET</h1>
+
+<p>오늘의 추천 코디</p>
+
+</div>
+
+</section>
+
+<section class="coordi">
+
+<img src="https://images.unsplash.com/photo-1506629905607-d9c297d2c6f2?q=80&w=1600">
+
+<div class="text">
+
+<h1>URBAN MOOD</h1>
+
+<p>도시적인 스트릿 감성</p>
+
+</div>
+
+</section>
+
+<section class="coordi">
+
+<img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?q=80&w=1600">
+
+<div class="text">
+
+<h1>DAILY CASUAL</h1>
+
+<p>매일 입기 좋은 데일리룩</p>
+
+</div>
+
+</section>
+
+<section class="coordi">
+
+<img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1600">
+
+<div class="text">
+
+<h1>MINIMAL BLACK</h1>
+
+<p>미니멀 감성 코디</p>
+
+</div>
+
+</section>
+<script>
+
+const loginUser =
+localStorage.getItem("loginUser");
+
+const topUtil =
+document.getElementById("top-util");
+
+// 로그인 상태
+
+if(loginUser){
+
+    topUtil.innerHTML = `
+    
+        <span>
+            ${loginUser}님 환영합니다
+        </span>
+
+        <a href="#"
+        onclick="logout()">
+            로그아웃
+        </a>
+
+        <a href="mypage.html">
+            마이페이지
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃 상태
+
+else{
+
+    topUtil.innerHTML = `
+    
+        <a href="login.html">
+            로그인
+        </a>
+
+        <a href="register.html">
+            회원가입
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃
+
+function logout(){
+
+    localStorage.removeItem("loginUser");
+
+    alert("로그아웃 되었습니다.");
+
+    location.reload();
+
+}
+
+</script>
+
+</body>
+</html>

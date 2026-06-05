@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>YUSINSA 장바구니</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Noto Sans KR', sans-serif; }
+a { text-decoration:none; color:inherit; }
+
+/* 상단 */
+.top-util {
+    display:flex;
+    justify-content:flex-end;
+    padding:10px 50px;
+    font-size:12px;
+    gap:15px;
+    border-bottom:1px solid #eee;
+}
+
+/* 헤더 */
+header {
+    display:flex;
+    justify-content:space-between;
+    padding:20px 50px;
+}
+.logo { font-size:28px; font-weight:900; }
+
+/* 컨테이너 */
+.container {
+    max-width:1200px;
+    margin:0 auto;
+    padding:60px 20px;
+}
+
+h2 { margin-bottom:20px; }
+
+/* 테이블 */
+table {
+    width:100%;
+    border-collapse:collapse;
+}
+
+th, td {
+    border-bottom:1px solid #eee;
+    padding:15px;
+    text-align:center;
+}
+
+th {
+    background:#f9f9f9;
+}
+
+/* 총 금액 */
+.total-box {
+    text-align:right;
+    margin-top:20px;
+    font-size:18px;
+    font-weight:bold;
+}
+
+/* 버튼 */
+.btn-area {
+    text-align:right;
+    margin-top:20px;
+}
+
+button {
+    padding:12px 25px;
+    background:black;
+    color:white;
+    border:none;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-util" id="top-util">
+
+</div>
+
+<header>
+    <a href="index.html" class="logo">
+    YUSINSA
+</a>
+</header>
+
+<div class="container">
+
+<h2>장바구니</h2>
+
+<table>
+
+<thead>
+<tr>
+    <th>상품명</th>
+    <th>수량</th>
+    <th>가격</th>
+    <th>삭제</th>
+</tr>
+</thead>
+
+<tbody id="cart-body">
+
+</tbody>
+
+</table>
+
+<div class="total-box" id="total-price">
+    총 금액: 0원
+</div>
+
+<div class="btn-area">
+    <button onclick="checkout()">
+        결제하기
+    </button>
+</div>
+
+</div>
+
+<script>
+
+// 장바구니 데이터 가져오기
+
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+const cartBody = document.getElementById("cart-body");
+
+const totalPrice = document.getElementById("total-price");
+
+let total = 0;
+
+// 장바구니 비었을 때
+
+if(cart.length === 0){
+
+    cartBody.innerHTML = `
+    
+        <tr>
+            <td colspan="4">
+                장바구니가 비어있습니다.
+            </td>
+        </tr>
+    
+    `;
+
+}
+
+// 상품 출력
+
+else{
+
+    cart.forEach((item,index)=>{
+
+        total += item.price * item.quantity;
+
+        cartBody.innerHTML += `
+        
+            <tr>
+
+                <td>
+
+    ${item.name}
+
+    <br>
+
+    <span style="color:#777; font-size:13px;">
+        사이즈 : ${item.size}
+    </span>
+
+</td>
+
+                <td>
+
+    <button onclick="decreaseQty(${index})">-</button>
+
+    ${item.quantity}
+
+    <button onclick="increaseQty(${index})">+</button>
+
+</td>
+
+                <td>${(item.price * item.quantity).toLocaleString()}원</td>
+
+                <td>
+                    <button onclick="removeCart(${index})">
+                        삭제
+                    </button>
+                </td>
+
+            </tr>
+        
+        `;
+
+    });
+
+}
+
+// 총 금액 출력
+
+totalPrice.innerText =
+"총 금액: " + total.toLocaleString() + "원";
+
+// 삭제 기능
+
+function removeCart(index){
+
+    cart.splice(index,1);
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+    location.reload();
+
+}
+
+function increaseQty(index){
+
+    cart[index].quantity += 1;
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+    location.reload();
+
+}
+
+function decreaseQty(index){
+
+    if(cart[index].quantity > 1){
+
+        cart[index].quantity -= 1;
+
+    }
+
+    else{
+
+        cart.splice(index,1);
+
+    }
+
+    localStorage.setItem("cart", JSON.stringify(cart));
+
+    location.reload();
+
+}
+
+// 결제 기능
+
+function checkout(){
+
+    if(cart.length === 0){
+
+        alert("장바구니가 비어있습니다.");
+        return;
+
+    }
+
+    alert("결제가 완료되었습니다!");
+
+    localStorage.removeItem("cart");
+
+    location.reload();
+
+}
+
+</script>
+<script>
+
+const loginUser =
+localStorage.getItem("loginUser");
+
+const topUtil =
+document.getElementById("top-util");
+
+// 로그인 상태
+
+if(loginUser){
+
+    topUtil.innerHTML = `
+    
+        <span>
+            ${loginUser}님 환영합니다
+        </span>
+
+        <a href="#"
+        onclick="logout()">
+            로그아웃
+        </a>
+
+        <a href="mypage.html">
+            마이페이지
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃 상태
+
+else{
+
+    topUtil.innerHTML = `
+    
+        <a href="login.html">
+            로그인
+        </a>
+
+        <a href="register.html">
+            회원가입
+        </a>
+
+        <a href="customer.html">
+            고객센터
+        </a>
+    
+    `;
+
+}
+
+// 로그아웃
+
+function logout(){
+
+    localStorage.removeItem("loginUser");
+
+    alert("로그아웃 되었습니다.");
+
+    location.reload();
+
+}
+
+</script>
+</body>
+</html>
