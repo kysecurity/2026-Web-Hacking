@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }} - My Privacy Log{% endblock %}
+{% block page_title %}Security Library / 공식 가이드라인{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1.5rem; display: block;">
+        <h2 style="color: var(--text-primary); font-size: 1.5rem; margin-bottom: 0.5rem; font-weight: 600;">{{ post.title }}</h2>
+        <div style="display: flex; gap: 1.5rem; font-size: 0.875rem; color: var(--text-secondary); font-family: var(--font-mono);">
+            <span>작성자: 관리자</span>
+            <span>작성일: {{ post.created_at|date:"Y-m-d H:i" }}</span>
+            <span>조회: {{ post.views }}회</span>
+        </div>
+    </div>
+    
+    <div style="color: var(--text-primary); line-height: 1.8; white-space: pre-wrap; font-size: 0.95rem;">
+{{ post.content }}
+    </div>
+
+    {% if post.attachment %}
+    <div style="margin-top: 2rem; padding: 1.5rem; border: 1px dashed var(--accent-cyan); border-radius: 8px; background: rgba(0, 240, 255, 0.05); display: flex; align-items: center; justify-content: space-between;">
+        <div style="display: flex; align-items: center; gap: 1rem;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2" style="width: 24px;"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+            <div>
+                <strong style="color: var(--text-primary); display: block;">공식 보안 가이드 첨부파일</strong>
+                <span style="color: var(--text-secondary); font-size: 0.8rem; font-family: var(--font-mono);">{{ post.attachment.name }}</span>
+            </div>
+        </div>
+        <a href="{{ post.attachment.url }}" download class="btn btn-primary btn-sm">
+            다운로드
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center;">
+    <a href="{% url 'boards:library_list' %}" class="btn btn-outline">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; margin-right: 0.25rem;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        목록으로
+    </a>
+    
+    {% if user.is_staff %}
+    <div style="display: flex; gap: 0.5rem;">
+        <a href="{% url 'boards:library_update' post.pk %}" class="btn btn-outline btn-sm">수정</a>
+        <a href="{% url 'boards:library_delete' post.pk %}" class="btn btn-danger btn-sm">삭제</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

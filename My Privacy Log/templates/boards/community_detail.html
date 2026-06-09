@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }} - My Privacy Log{% endblock %}
+{% block page_title %}Community / 스미싱 및 정보 공유{% endblock %}
+
+{% block content %}
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1.5rem; display: block;">
+        <h2 style="color: var(--text-primary); font-size: 1.5rem; margin-bottom: 0.5rem; font-weight: 600;">{{ post.title }}</h2>
+        <div style="display: flex; gap: 1.5rem; font-size: 0.875rem; color: var(--text-secondary); font-family: var(--font-mono);">
+            <span>작성자: 익명</span>
+            <span>작성일: {{ post.created_at|date:"Y-m-d H:i" }}</span>
+            <span>조회: {{ post.views }}회</span>
+        </div>
+    </div>
+    
+    <div style="color: var(--text-primary); line-height: 1.8; white-space: pre-wrap; font-size: 0.95rem;">
+{{ post.content }}
+    </div>
+
+    {% if post.screenshot %}
+    <div style="margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--border-color);">
+        <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1rem; text-transform: uppercase;">첨부된 스크린샷 (증거 자료)</h4>
+        <div style="text-align: center; background: var(--bg-dark); padding: 1rem; border-radius: 8px;">
+            <img src="{{ post.screenshot.url }}" alt="Screenshot Attachment" style="max-width: 100%; max-height: 500px; border-radius: 4px; object-fit: contain;">
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div style="display: flex; justify-content: space-between; align-items: center;">
+    <a href="{% url 'boards:community_list' %}" class="btn btn-outline">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; margin-right: 0.25rem;"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+        목록으로
+    </a>
+    
+    {% if user == post.author or user.is_superuser %}
+    <div style="display: flex; gap: 0.5rem;">
+        <a href="{% url 'boards:community_update' post.pk %}" class="btn btn-outline btn-sm">수정</a>
+        <a href="{% url 'boards:community_delete' post.pk %}" class="btn btn-danger btn-sm">삭제</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

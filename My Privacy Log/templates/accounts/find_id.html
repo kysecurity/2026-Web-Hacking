@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}아이디 찾기 - My Privacy Log{% endblock %}
+{% block page_title %}가입 이메일(식별자) 확인{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; margin-top: 2rem;">
+    <div class="card" style="width: 100%; max-width: 500px;">
+        <div class="card-header" style="justify-content: center; flex-direction: column; text-align: center;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2" style="width: 48px; height: 48px; margin-bottom: 1rem;">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <h2>가입 여부 스캔</h2>
+            <p style="color: var(--text-secondary); font-size: 0.875rem;">이메일을 입력하여 시스템에 등록된 계정인지 확인합니다.</p>
+        </div>
+        
+        <form method="post" style="margin-bottom: 1.5rem;">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="email" class="form-label">대상 이메일</label>
+                <input type="email" name="email" id="email" class="form-control" required placeholder="example@domain.com">
+            </div>
+            
+            <button type="submit" class="btn btn-outline w-100">계정 스캔 시작</button>
+        </form>
+
+        {% if searched %}
+            <div style="padding: 1rem; border-radius: 6px; text-align: center; border: 1px solid {% if exists %}var(--accent-cyan){% else %}var(--accent-red){% endif %}; background: var(--bg-dark);">
+                {% if exists %}
+                <p style="color: var(--accent-cyan); font-weight: 500; margin-bottom: 0.5rem;">[+] 식별자 인증됨</p>
+                <p style="font-size: 0.9rem;">입력하신 <strong>{{ email }}</strong>은(는) 가입된 계정입니다.</p>
+                <a href="{% url 'accounts:login' %}" class="btn btn-primary btn-sm" style="margin-top: 1rem;">로그인 페이지로</a>
+                {% else %}
+                <p style="color: var(--accent-red); font-weight: 500; margin-bottom: 0.5rem;">[-] 식별자 없음</p>
+                <p style="font-size: 0.9rem;">입력하신 이메일과 일치하는 레코드가 없습니다.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
