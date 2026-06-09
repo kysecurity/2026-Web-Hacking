@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}
+    {% if object %}로그 수정{% else %}로그 추가{% endif %} - My Privacy Log
+{% endblock %}
+
+{% block page_title %}
+    {% if object %}Data Entry / 레코드 수정{% else %}Data Entry / 신규 레코드 작성{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 800px;">
+    <div class="card-header">
+        <h3 style="color: var(--text-primary); font-weight: 500;">
+            {% if object %}사이트 정보 식별 내역 갱신{% else %}신규 정보 수집처 등록{% endif %}
+        </h3>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="{{ form.site_name.id_for_label }}" class="form-label">대상 사이트명 (Target Site)</label>
+                {{ form.site_name }}
+                {% if form.site_name.errors %}
+                <div style="color: var(--accent-red); font-size: 0.8rem; margin-top: 0.25rem;">{{ form.site_name.errors }}</div>
+                {% endif %}
+            </div>
+            
+            <div class="form-group" style="margin-bottom: 0;">
+                <label for="{{ form.join_date.id_for_label }}" class="form-label">가입 일자 (Registration Date)</label>
+                <input type="date" name="{{ form.join_date.name }}" id="{{ form.join_date.id_for_label }}" class="form-control" value="{% if form.join_date.value %}{{ form.join_date.value|date:'Y-m-d' }}{% endif %}">
+                {% if form.join_date.errors %}
+                <div style="color: var(--accent-red); font-size: 0.8rem; margin-top: 0.25rem;">{{ form.join_date.errors }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.provided_info.id_for_label }}" class="form-label">노출/제공 정보 항목 (Exposed Data)</label>
+            <textarea name="{{ form.provided_info.name }}" id="{{ form.provided_info.id_for_label }}" class="form-control" placeholder="예: 이름, 이메일, 전화번호, 주소 등">{{ form.provided_info.value|default_if_none:'' }}</textarea>
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: center; gap: 1rem; background: var(--bg-dark); padding: 1rem; border-radius: 6px; border: 1px solid var(--border-color);">
+            <div style="display: flex; align-items: center;">
+                {{ form.marketing_consent }}
+                <label for="{{ form.marketing_consent.id_for_label }}" style="margin-left: 0.75rem; color: var(--text-primary); cursor: pointer;">마케팅 정보 수신 동의 (Marketing Consent)</label>
+            </div>
+            <span style="font-size: 0.75rem; color: var(--text-secondary); margin-left: auto;">(의도치 않은 동의 여부를 확인하세요)</span>
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.memo.id_for_label }}" class="form-label">특이사항 메모 (Sec Notes)</label>
+            <textarea name="{{ form.memo.name }}" id="{{ form.memo.id_for_label }}" class="form-control" placeholder="탈퇴 방법, 연동된 기타 계정 등">{{ form.memo.value|default_if_none:'' }}</textarea>
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">레코드 저장 (Commit)</button>
+            <a href="{% url 'logs:entry_list' %}" class="btn btn-outline" style="flex: 1;">취소 (Abort)</a>
+        </div>
+    </form>
+</div>
+
+<style>
+    input[type="text"], input[type="date"] {
+        width: 100%;
+        background-color: var(--bg-dark);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+        padding: 0.75rem 1rem;
+        border-radius: 6px;
+        font-family: var(--font-sans);
+    }
+    input[type="date"] {
+        font-family: var(--font-mono);
+    }
+    input[type="checkbox"] {
+        width: 1.2rem;
+        height: 1.2rem;
+        accent-color: var(--accent-cyan);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}회원가입 - My Privacy Log{% endblock %}
+{% block page_title %}새 보안 담당자 등록{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; margin-top: 2rem;">
+    <div class="card" style="width: 100%; max-width: 500px;">
+        <div class="card-header" style="justify-content: center; flex-direction: column; text-align: center;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent-cyan)" stroke-width="2" style="width: 48px; height: 48px; margin-bottom: 1rem;">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="8.5" cy="7" r="4"></circle>
+                <line x1="20" y1="8" x2="20" y2="14"></line>
+                <line x1="23" y1="11" x2="17" y2="11"></line>
+            </svg>
+            <h2>신규 식별자 등록</h2>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}
+                <small style="color: var(--text-secondary); display: block; margin-top: 0.25rem;">{{ field.help_text }}</small>
+                {% endif %}
+                {% for error in field.errors %}
+                <div style="color: var(--accent-red); font-size: 0.8rem; margin-top: 0.25rem;">{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+            
+            <button type="submit" class="btn btn-primary w-100" style="margin-top: 1rem;">등록 완료 (Register)</button>
+        </form>
+    </div>
+</div>
+
+<style>
+    /* django auto-generated styles */
+    input[type="text"], input[type="email"], input[type="password"] {
+        width: 100%;
+        background-color: var(--bg-dark);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+        padding: 0.75rem 1rem;
+        border-radius: 6px;
+    }
+    input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus {
+        outline: none;
+        border-color: var(--accent-cyan);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,17 @@
+[SECURITY_AUDIT] 2026-04-26 22:03:28,405 - AXES: BEGIN version 8.3.1, blocking by ip_address
+[SECURITY_AUDIT] 2026-04-26 22:23:25,022 - AXES: BEGIN version 8.3.1, blocking by ip_address
+[SECURITY_AUDIT] 2026-04-26 22:26:12,674 - AXES: BEGIN version 8.3.1, blocking by ip_address
+[SECURITY_AUDIT] 2026-04-26 22:26:13,793 - AXES: BEGIN version 8.3.1, blocking by ip_address
+[SECURITY_AUDIT] 2026-04-26 23:15:17,413 - AXES: Cleaned up 0 expired access attempts from database that were older than 2026-04-26 14:00:17.394723+00:00
+[SECURITY_AUDIT] 2026-04-26 23:15:17,415 - AXES: Successful logout by {username: "********************", ip_address: "********************", user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36", path_info: "/accounts/logout/"}.
+[SECURITY_AUDIT] 2026-04-26 23:19:40,303 - AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36", path_info: "/accounts/login/"}.
+[SECURITY_AUDIT] 2026-04-26 23:19:40,305 - AXES: Cleaned up 0 expired access attempts from database that were older than 2026-04-26 14:04:38.197204+00:00
+[SECURITY_AUDIT] 2026-04-26 23:19:40,316 - AXES: Reset 0 access attempts from database.
+[SECURITY_AUDIT] 2026-04-26 23:19:40,316 - AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/147.0.0.0 Safari/537.36", path_info: "/accounts/login/"} from database.
+[SECURITY_AUDIT] 2026-05-18 15:35:17,838 - AXES: BEGIN version 8.3.1, blocking by ip_address
+[SECURITY_AUDIT] 2026-05-18 15:35:19,033 - AXES: BEGIN version 8.3.1, blocking by ip_address
+[SECURITY_AUDIT] 2026-05-18 15:37:22,592 - AXES: BEGIN version 8.3.1, blocking by ip_address
+[SECURITY_AUDIT] 2026-05-18 15:38:55,957 - AXES: Successful login by {username: "********************", ip_address: "********************", user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36", path_info: "/accounts/login/"}.
+[SECURITY_AUDIT] 2026-05-18 15:38:55,958 - AXES: Cleaned up 0 expired access attempts from database that were older than 2026-05-18 06:23:55.288682+00:00
+[SECURITY_AUDIT] 2026-05-18 15:38:55,968 - AXES: Reset 0 access attempts from database.
+[SECURITY_AUDIT] 2026-05-18 15:38:55,968 - AXES: Deleted 0 failed login attempts by {username: "********************", ip_address: "********************", user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.0.0 Safari/537.36", path_info: "/accounts/login/"} from database.

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+
+{% block title %}레코드 삭제 - My Privacy Log{% endblock %}
+{% block page_title %}Security Alert / 레코드 파기 절차{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width: 600px; border-color: var(--accent-red);">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--accent-red)" stroke-width="2" style="width: 64px; height: 64px; margin-bottom: 1rem;">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+        </svg>
+        <h2 style="color: var(--text-primary);">레코드 영구 삭제 경로</h2>
+        <p style="color: var(--text-secondary); margin-top: 0.5rem;">대상 식별자: <strong style="color: var(--accent-red);">{{ object.site_name }}</strong></p>
+    </div>
+    
+    <div style="background-color: rgba(255, 51, 102, 0.1); padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;">
+        WARNING: 이 작업은 시스템에서 완전히 파기(DROP)되며 복구할 수 없습니다. 계속 진행하시겠습니까?
+    </div>
+    
+    <form method="post" style="display: flex; gap: 1rem;">
+        {% csrf_token %}
+        <a href="{% url 'logs:entry_list' %}" class="btn btn-outline" style="flex: 1;">명령 취소 (Cancel)</a>
+        <button type="submit" class="btn btn-danger" style="flex: 1;">영구 삭제 확정 (DROP)</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends 'accounts/settings_base.html' %}
+
+{% block settings_content %}
+<div class="card-header" style="border-bottom: 1px solid rgba(255, 51, 102, 0.2); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+    <h3 style="font-weight: 600; font-size: 1.1rem; color: var(--accent-red);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px; height:20px; vertical-align:middle; margin-right: 0.25rem;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        회원 탈퇴 (Account Deletion)
+    </h3>
+</div>
+<div style="color: var(--text-secondary); margin-bottom: 1.5rem; line-height: 1.6;">
+    <p style="margin-bottom: 0.75rem;"><strong style="color: var(--text-primary);">주의사항:</strong></p>
+    <ul style="padding-left: 1.5rem; margin-bottom: 1.5rem;">
+        <li style="margin-bottom: 0.5rem;">탈퇴 시 등록된 모든 웹사이트 프라이버시 기록이 즉시 영구 삭제됩니다.</li>
+        <li style="margin-bottom: 0.5rem;">게시판(커뮤니티) 등에 남긴 기록도 보존될 수 없습니다.</li>
+        <li>이 작업은 복구할 수 없으며 동일한 이메일로 즉시 재가입이 가능할 수 있습니다.</li>
+    </ul>
+    <p>정말로 계정을 삭제하시겠습니까?</p>
+</div>
+<form method="post" onsubmit="return confirm('정말 탈퇴하시겠습니까? 이 작업은 취소할 수 없습니다.');">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger" style="background-color: rgba(255, 51, 102, 0.1); width: 100%;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 18px; height: 18px;"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+        계정 영구 삭제 (모든 데이터 파기)
+    </button>
+</form>
+{% endblock %}
