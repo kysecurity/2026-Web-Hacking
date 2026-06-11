@@ -1,0 +1,15 @@
+version: '3.8'
+
+services:
+  web-vulnerable:
+    build: .
+    ports:
+      - "80:5000"
+    restart: always
+    environment:
+      - FLASK_ENV=development
+    volumes:
+      - db_data:/app/db
+
+volumes:
+  db_data:

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-container">
+    <div class="form-header">
+        <h2>로그인</h2>
+    </div>
+    
+    {% if error %}
+        <div class="alert">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/login">
+        <div class="form-group">
+            <label for="username">아이디 (Username)</label>
+            <input type="text" id="username" name="username" required autocomplete="off">
+        </div>
+        <div class="form-group">
+            <label for="password">비밀번호 (Password)</label>
+            <input type="password" id="password" name="lpw" required autocomplete="off">
+        </div>
+        <button type="submit" class="btn btn-block">로그인</button>
+    </form>
+    
+    {% if error %}
+    <div style="text-align: center; margin-top: 20px;">
+        <a href="#" style="font-size: 0.9rem; color: #ff6b6b; text-decoration: underline;">아이디 및 비밀번호 찾기</a>
+    </div>
+    {% endif %}
+
+    <div style="text-align: center; margin-top: 15px;">
+        <a href="/register" style="font-size: 0.9rem;">계정이 없으신가요? 회원가입</a>
+    </div>
+</div>
+{% endblock %}

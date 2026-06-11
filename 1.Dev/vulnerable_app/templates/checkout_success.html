@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .success-container {
+        width: 100%;
+        max-width: 600px;
+        margin: 60px auto;
+        background-color: var(--surface-color);
+        padding: 50px 40px;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        border: 1px solid var(--border-color);
+    }
+    .success-icon {
+        font-size: 5rem;
+        color: #28a745;
+        margin-bottom: 20px;
+    }
+    .success-title {
+        font-size: 2rem;
+        font-weight: bold;
+        color: white;
+        margin-bottom: 15px;
+    }
+    .success-message {
+        font-size: 1.1rem;
+        color: var(--text-secondary);
+        margin-bottom: 40px;
+        line-height: 1.5;
+    }
+    .btn-return {
+        background-color: var(--primary-color);
+        color: white;
+        padding: 15px 40px;
+        font-size: 1.2rem;
+        border-radius: 6px;
+        text-decoration: none;
+        display: inline-block;
+        font-weight: bold;
+        transition: 0.2s;
+    }
+    .btn-return:hover {
+        background-color: var(--primary-hover);
+        transform: translateY(-2px);
+    }
+</style>
+
+<div class="success-container">
+    <div class="success-icon">✅</div>
+    <div class="success-title">결제가 끝마쳤습니다!</div>
+    <div class="success-message">
+        고객님의 주문이 정상적으로 완료되었습니다.<br>
+        구입해주셔서 감사합니다. 빠른 시일 내에 배송해 드리겠습니다.
+    </div>
+    
+    <a href="/shop" class="btn-return">🛒 메인 상점으로 돌아가기</a>
+</div>
+{% endblock %}

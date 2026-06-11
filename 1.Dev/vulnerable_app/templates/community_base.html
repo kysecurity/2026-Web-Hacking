@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="cs-layout">
+    <aside class="cs-sidebar">
+        <h2>고객센터</h2>
+        <ul>
+            <li><a href="/notice" class="{% if request.path == '/notice' %}active{% endif %}">공지사항</a></li>
+            <li><a href="/qna" class="{% if request.path.startswith('/qna') %}active{% endif %}">Q&A</a></li>
+            <li><a href="/faq" class="{% if request.path == '/faq' %}active{% endif %}">자주 묻는 질문</a></li>
+        </ul>
+    </aside>
+    <main class="cs-content">
+        {% block cs_content %}{% endblock %}
+    </main>
+</div>
+{% endblock %}

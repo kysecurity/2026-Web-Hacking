@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .checkout-container {
+        width: 100%;
+        max-width: 800px;
+        margin: 0 auto;
+        background-color: var(--surface-color);
+        padding: 40px;
+        border-radius: 8px;
+        color: white;
+    }
+    .checkout-title {
+        font-size: 1.8rem;
+        font-weight: bold;
+        margin-bottom: 30px;
+        color: var(--text-primary);
+        border-bottom: 2px solid var(--border-color);
+        padding-bottom: 15px;
+    }
+    .summary-box {
+        background-color: #141414;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid var(--primary-color);
+        margin-bottom: 30px;
+        font-size: 1.2rem;
+        text-align: right;
+    }
+    .summary-box strong {
+        color: var(--primary-color);
+        font-size: 1.5rem;
+    }
+    .form-group-horizontal {
+        display: flex;
+        border-bottom: 1px solid var(--border-color);
+        padding: 20px 0;
+        align-items: flex-start;
+    }
+    .form-label {
+        width: 150px;
+        font-weight: 500;
+        flex-shrink: 0;
+        padding-top: 10px;
+    }
+    .form-label span.req {
+        color: var(--primary-color);
+        margin-left: 5px;
+    }
+    .form-input-area {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .form-input-area input[type="text"],
+    .form-input-area select {
+        width: 100%;
+        padding: 12px;
+        background-color: #0d0d0d;
+        border: 1px solid var(--border-color);
+        color: white;
+        border-radius: 4px;
+        box-sizing: border-box;
+    }
+    .submit-area {
+        margin-top: 40px;
+        text-align: center;
+    }
+    .btn-checkout {
+        background-color: #28a745;
+        padding: 15px 40px;
+        font-size: 1.2rem;
+        width: 100%;
+    }
+    .btn-checkout:hover {
+        background-color: #218838;
+    }
+</style>
+
+<div class="checkout-container">
+    <div class="checkout-title">결제하기</div>
+    
+    <div class="summary-box">
+        총 결제 예정 금액: <strong>{{ "{:,}".format(total_amount) }}원</strong>
+    </div>
+
+    <form method="POST" action="/checkout">
+        <!-- 수령인 -->
+        <div class="form-group-horizontal">
+            <div class="form-label">수령인<span class="req">*</span></div>
+            <div class="form-input-area">
+                <input type="text" name="receiver_name" value="{{ session.get('username') }}" required>
+            </div>
+        </div>
+        
+        <!-- 배송지 주소 -->
+        <div class="form-group-horizontal">
+            <div class="form-label">배송지 주소<span class="req">*</span></div>
+            <div class="form-input-area">
+                <input type="text" name="shipping_address" placeholder="예: 서울특별시 강남구 역삼로 123" required>
+            </div>
+        </div>
+
+        <!-- 연락처 -->
+        <div class="form-group-horizontal">
+            <div class="form-label">연락처<span class="req">*</span></div>
+            <div class="form-input-area">
+                <input type="text" name="phone" placeholder="예: 010-1234-5678" required>
+            </div>
+        </div>
+
+        <!-- 결제 방식 -->
+        <div class="form-group-horizontal">
+            <div class="form-label">결제 방식<span class="req">*</span></div>
+            <div class="form-input-area">
+                <select name="payment_method" required>
+                    <option value="신용카드">신용카드</option>
+                    <option value="무통장입금">무통장입금</option>
+                    <option value="계좌이체">계좌이체</option>
+                    <option value="카카오페이">카카오페이</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 카드 번호 (Vulnerable field) -->
+        <div class="form-group-horizontal">
+            <div class="form-label">결제 정보<span class="req">*</span></div>
+            <div class="form-input-area">
+                <input type="text" name="card_number" placeholder="카드 번호 16자리 (숫자만 입력)" required>
+            </div>
+        </div>
+
+        <div class="submit-area">
+            <button type="submit" class="btn btn-checkout">결제 완료하기</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .admin-edit-container {
+        width: 100%;
+        max-width: 800px;
+        margin: 0 auto;
+        background-color: var(--surface-color);
+        padding: 40px;
+        border-radius: 8px;
+        color: white;
+    }
+    .admin-edit-title {
+        font-size: 1.5rem;
+        font-weight: bold;
+        margin-bottom: 30px;
+        color: #4da6ff;
+        border-bottom: 2px solid var(--border-color);
+        padding-bottom: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: var(--text-secondary);
+    }
+    .form-group input[type="text"],
+    .form-group input[type="password"],
+    .form-group input[type="email"] {
+        width: 100%;
+        padding: 12px;
+        background-color: #0d0d0d;
+        border: 1px solid var(--border-color);
+        color: white;
+        border-radius: 4px;
+        box-sizing: border-box;
+    }
+    .submit-area {
+        margin-top: 40px;
+        display: flex;
+        gap: 15px;
+    }
+    .btn-save {
+        background-color: #4da6ff;
+        color: white;
+        flex: 1;
+        text-align: center;
+        padding: 15px;
+        border: none;
+        border-radius: 4px;
+        font-size: 1.1rem;
+        cursor: pointer;
+    }
+    .btn-cancel {
+        background-color: transparent;
+        border: 1px solid var(--border-color);
+        color: white;
+        flex: 1;
+        text-align: center;
+        padding: 15px;
+        border-radius: 4px;
+        font-size: 1.1rem;
+        text-decoration: none;
+    }
+</style>
+
+<div class="admin-edit-container">
+    <div class="admin-edit-title">
+        <span>회원 정보 강제 수정 (ID: {{ u['id'] }})</span>
+    </div>
+    
+    <form method="POST" action="/admin/users/edit/{{ u['id'] }}">
+        <div class="form-group">
+            <label>아이디 (Username)</label>
+            <input type="text" name="username" value="{{ u['username'] }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label>비밀번호 (보안 무시 변경 가능)</label>
+            <input type="text" name="password" value="{{ u['password'] }}" required>
+        </div>
+        
+        <div class="form-group">
+            <label>이름</label>
+            <input type="text" name="name" value="{{ u['name'] if u['name'] != None else '' }}">
+        </div>
+        
+        <div class="form-group">
+            <label>기본 주소</label>
+            <input type="text" name="address_main" value="{{ u['address_main'] if u['address_main'] != None else '' }}">
+        </div>
+        
+        <div class="form-group">
+            <label>상세 주소</label>
+            <input type="text" name="address_detail" value="{{ u['address_detail'] if u['address_detail'] != None else '' }}">
+        </div>
+        
+        <div class="form-group">
+            <label>휴대전화</label>
+            <input type="text" name="phone" value="{{ u['phone'] if u['phone'] != None else '' }}">
+        </div>
+        
+        <div class="form-group">
+            <label>이메일</label>
+            <input type="email" name="email" value="{{ u['email'] if u['email'] != None else '' }}">
+        </div>
+        
+        <div class="submit-area">
+            <a href="/admin/users" class="btn-cancel">취소</a>
+            <button type="submit" class="btn-save">수정 저장</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

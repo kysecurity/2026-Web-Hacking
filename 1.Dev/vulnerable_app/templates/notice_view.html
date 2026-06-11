@@ -1,0 +1,27 @@
+{% extends "community_base.html" %}
+
+{% block cs_content %}
+<div class="qna-view-container" style="background-color: var(--surface-color); border-radius: 8px; border: 1px solid var(--border-color); padding: 30px;">
+    <!-- 취약점 반영 등 XSS 가능성 열어둠 -->
+    <h1 style="margin-top: 0; border-bottom: 1px solid var(--border-color); padding-bottom: 20px; color: white;">
+        <span class="badge important">공지</span> {{ notice[1] | safe }}
+    </h1>
+    
+    <div class="qna-metadata" style="color: var(--text-secondary); margin-bottom: 30px; font-size: 0.95rem;">
+        <span><strong>작성자:</strong> 관리자</span>
+        <span style="margin: 0 10px;">|</span>
+        <span><strong>작성일:</strong> {{ notice[3] }}</span>
+    </div>
+    
+    <div class="qna-body" style="font-size: 1.1rem; line-height: 1.6; color: #ddd; min-height: 150px;">
+        {{ notice[2] | safe }}
+    </div>
+    <div style="margin-top: 40px; border-top: 1px solid var(--border-color); padding-top: 20px; display: flex; gap: 10px;">
+        <a href="/notice" class="btn btn-secondary">목록으로</a>
+        {% if session.get('username') == '21501010' %}
+        <a href="/notice/edit/{{ notice[0] }}" class="btn">수정하기</a>
+        <a href="/notice/delete/{{ notice[0] }}" class="btn" style="background-color: #ff4d4d;">삭제하기</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

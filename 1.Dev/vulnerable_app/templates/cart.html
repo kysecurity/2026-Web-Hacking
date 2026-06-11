@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px;">
+    <h1>장바구니</h1>
+    <!-- 🚨 취약점 C: IDOR 정보 노출 -->
+    {% if session.get('username') == '21501010' %}
+    <span style="color: var(--text-secondary);">현재 조회 중인 장바구니 사용자 번호: <strong style="color: var(--primary-color);">{{ displayed_user_id }}</strong></span>
+    {% endif %}
+</div>
+
+
+{% if items %}
+<table class="cart-table">
+    <thead>
+        <tr>
+            <th width="45%">상품정보</th>
+            <th width="15%">수량</th>
+            <th width="20%">단가</th>
+            <th width="15%">합계</th>
+            <th width="5%">삭제</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% set ns = namespace(total=0) %}
+        {% for item in items %}
+            {% set ns.total = ns.total + (item['price'] * item['quantity']) %}
+        <tr>
+            <td>
+                <a href="/product/{{ item['product_id'] }}" style="display: flex; align-items: center; color: white; text-decoration: none;">
+                    <img src="/static/images/{{ item['image_url'] }}" alt="{{ item['name'] }}" class="cart-item-img" onerror="this.src='https://via.placeholder.com/60x60/222222/e50914?text=X'">
+                    <div>
+                        <span style="font-weight: 500;">{{ item['name'] }}</span>
+                        {% if item['selected_option'] and item['selected_option'] != '기본' %}
+                        <br><small style="color: var(--primary-color);">[옵션] {{ item['selected_option'] }}</small>
+                        {% endif %}
+                    </div>
+                </a>
+            </td>
+            <td>{{ item['quantity'] }}개</td>
+            <td>{{ "{:,}".format(item['price']) }}원</td>
+            <td style="font-weight: bold; color: var(--primary-color);">{{ "{:,}".format(item['price'] * item['quantity']) }}원</td>
+            <td>
+                <form action="/api/cart/delete/{{ item['cart_id'] }}" method="POST" style="margin: 0;">
+                    <button type="submit" class="btn" style="background-color: transparent; color: #dc3545; border: 1px solid #dc3545; padding: 5px 10px; font-size: 0.9rem;">X</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<div style="text-align: right; margin-top: 30px; font-size: 1.5rem;">
+    총 결제 예정 금액: <strong style="color: var(--primary-color); font-size: 2rem;">{{ "{:,}".format(ns.total) }}원</strong>
+</div>
+<div style="text-align: right; margin-top: 20px;">
+    <a href="/checkout" class="btn" style="padding: 15px 40px; font-size: 1.1rem; background-color: #28a745; text-decoration: none;">결제하기</a>
+</div>
+{% else %}
+<div style="text-align: center; padding: 60px 0; background-color: var(--surface-color); border: 1px solid var(--border-color); border-radius: 8px; margin-top: 20px;">
+    <h2 style="color: var(--text-secondary); margin-bottom: 20px;">장바구니가 비어있습니다.</h2>
+    <a href="/shop" class="btn">상점으로 이동</a>
+</div>
+{% endif %}
+{% endblock %}

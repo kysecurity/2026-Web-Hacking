@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="detail-container">
+    <div class="detail-image">
+        <img src="/static/images/{{ product['image_url'] }}" alt="{{ product['name'] }}" onerror="this.src='https://via.placeholder.com/400x300/222222/e50914?text=IMAGE+NOT+FOUND'">
+    </div>
+    
+    <div class="detail-info">
+        <h1>{{ product['name'] }}</h1>
+        <p class="desc">{{ product['description'] }}</p>
+        
+        {% set is_wpc = 'WPC' in product['name'] %}
+        {% set is_wpi = 'WPI' in product['name'] %}
+        
+        {% if is_wpc or is_wpi %}
+        <div style="margin-bottom: 20px;">
+            <label for="weight-option" style="color: var(--text-secondary); display: block; margin-bottom: 8px;">무게 (kg) 선택</label>
+            <select id="weight-option" class="form-group" style="width: 100%; padding: 10px; background-color: #141414; color: white; border: 1px solid var(--border-color); border-radius: 4px;" onchange="updatePrice()">
+                <option value="2kg">2kg</option>
+                <option value="5kg">5kg</option>
+            </select>
+        </div>
+        <p id="original-price" style="color: var(--text-secondary); text-decoration: line-through; margin-bottom: 0;">정가: 계산중...</p>
+        <div id="discount-price" class="price-tag">할인가: 계산중...</div>
+        {% else %}
+        <p style="color: var(--text-secondary); text-decoration: line-through; margin-bottom: 0;">정가: {{ "{:,}".format(product['price'] + 10000) }}원</p>
+        <div class="price-tag">할인가: {{ "{:,}".format(product['price']) }}원</div>
+        {% endif %}
+        
+        <div style="display: flex; gap: 15px; margin-top: auto;">
+            <!-- 🚨 취약점 A: 장바구니 담기 폼 가격 조작(Parameter Tampering) -->
+            
+            <form action="/api/cart/add" method="POST" style="flex: 1;" id="cart-form">
+                <input type="hidden" name="product_id" value="{{ product['id'] }}">
+                <input type="hidden" name="quantity" value="1">
+                <input type="hidden" name="price" id="cart-price" value="{{ product['price'] }}">
+                <input type="hidden" name="option" id="cart-option" value="기본">
+                <button type="submit" class="btn btn-secondary btn-block">장바구니 담기</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% if is_wpc or is_wpi %}
+<script>
+    const isWPC = {{ 'true' if is_wpc else 'false' }};
+    
+    function updatePrice() {
+        const option = document.getElementById("weight-option").value;
+        let original = 0;
+        let discount = 0;
+        
+        if (isWPC) {
+            if (option === '2kg') { original = 50000; discount = 40000; }
+            else if (option === '5kg') { original = 120000; discount = 80000; }
+        } else {
+            // WPI
+            if (option === '2kg') { original = 80000; discount = 70000; }
+            else if (option === '5kg') { original = 160000; discount = 130000; }
+        }
+        
+        document.getElementById("original-price").innerText = `정가: ${original.toLocaleString()}원`;
+        document.getElementById("discount-price").innerText = `할인가: ${discount.toLocaleString()}원`;
+        
+        // Update hidden fields for the forms to allow Parameter Tampering
+        document.getElementById("cart-price").value = discount;
+        document.getElementById("cart-option").value = option;
+    }
+    
+    // Call once to initialize
+    updatePrice();
+</script>
+{% endif %}
+{% endblock %}
