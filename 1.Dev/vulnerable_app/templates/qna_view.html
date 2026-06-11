@@ -1,0 +1,57 @@
+{% extends "community_base.html" %}
+
+{% block cs_content %}
+<div class="qna-view-container" style="background-color: var(--surface-color); border-radius: 8px; border: 1px solid var(--border-color); padding: 30px;">
+    <!-- 취약점 반영: Jinja2 safe 필터를 통해 Stored XSS 가능 -->
+    <h1 style="margin-top: 0; border-bottom: 1px solid var(--border-color); padding-bottom: 20px; color: white;">{{ q[2] | safe }}</h1>
+    
+    <div class="qna-metadata" style="color: var(--text-secondary); margin-bottom: 30px; font-size: 0.95rem;">
+        <span><strong>작성자:</strong> {{ q[1] }}</span>
+        <span style="margin: 0 10px;">|</span>
+        <span><strong>작성일:</strong> {{ q[4] }}</span>
+    </div>
+    
+    <div class="qna-body" style="font-size: 1.1rem; line-height: 1.6; color: #ddd; min-height: 150px;">
+        <!-- 취약점 반영: Jinja2 safe 필터 사용 -->
+        {{ q[3] | safe }}
+    </div>
+
+    <!-- 답변 목록 섹션 -->
+    <div class="replies-section" style="margin-top: 50px;">
+        <h3 style="color: white; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; margin-bottom: 20px;">
+            <i class="fas fa-reply"></i> 답변 ({{ replies|length }})
+        </h3>
+        
+        {% for reply in replies %}
+        <div class="reply-item" style="background-color: #1a1a1a; border-left: 4px solid var(--primary-color); padding: 20px; border-radius: 4px; margin-bottom: 15px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 0.9rem; color: var(--text-secondary);">
+                <span><strong>작성자:</strong> <span class="badge" style="background-color: var(--primary-color); color: white;">운영자</span> {{ reply[2] }}</span>
+                <span><strong>작성일:</strong> {{ reply[4] }}</span>
+            </div>
+            <div style="color: #eee; line-height: 1.5;">
+                {{ reply[3] | safe }}
+            </div>
+        </div>
+        {% else %}
+        <p style="color: var(--text-secondary); text-align: center; padding: 20px; background-color: #1a1a1a; border-radius: 4px;">아직 등록된 답변이 없습니다.</p>
+        {% endfor %}
+    </div>
+
+    <!-- 답변 작성 폼 (21501010 계정 전용) -->
+    {% if session.get('username') == '21501010' %}
+    <div class="reply-form-container" style="margin-top: 40px; background-color: #1a1a1a; padding: 25px; border-radius: 8px; border: 1px solid var(--border-color);">
+        <h4 style="color: white; margin-top: 0; margin-bottom: 20px;">답변 작성하기</h4>
+        <form action="/qna/reply/{{ q[0] }}" method="POST">
+            <div class="form-group">
+                <textarea name="content" rows="4" style="width: 100%; padding: 12px; background-color: #0d0d0d; border: 1px solid var(--border-color); color: white; border-radius: 4px; resize: vertical;" placeholder="답변 내용을 입력하세요..." required></textarea>
+            </div>
+            <button type="submit" class="btn" style="width: 100%;">답변 등록</button>
+        </form>
+    </div>
+    {% endif %}
+    
+    <div style="margin-top: 40px; border-top: 1px solid var(--border-color); padding-top: 20px;">
+        <a href="/qna" class="btn btn-secondary">목록으로</a>
+    </div>
+</div>
+{% endblock %}

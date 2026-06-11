@@ -1,0 +1,302 @@
+#TYPE Selected.System.Diagnostics.Process
+"Name","Id","Path"
+"AggregatorHost","9484",
+"aihost","12512",
+"AIXHost","12372","C:\Windows\SystemApps\MicrosoftWindows.Client.AIX_cw5n1h2txyewy\AIXHost.exe"
+"Antigravity","2024","C:\Users\pwen9\AppData\Local\Programs\Antigravity\Antigravity.exe"
+"Antigravity","2648","C:\Users\pwen9\AppData\Local\Programs\Antigravity\Antigravity.exe"
+"Antigravity","2660","C:\Users\pwen9\AppData\Local\Programs\Antigravity\Antigravity.exe"
+"Antigravity","2968","C:\Users\pwen9\AppData\Local\Programs\Antigravity\Antigravity.exe"
+"Antigravity","3012","C:\Users\pwen9\AppData\Local\Programs\Antigravity\Antigravity.exe"
+"Antigravity","4208","C:\Users\pwen9\AppData\Local\Programs\Antigravity\Antigravity.exe"
+"Antigravity","6472","C:\Users\pwen9\AppData\Local\Programs\Antigravity\Antigravity.exe"
+"Antigravity","7460","C:\Users\pwen9\AppData\Local\Programs\Antigravity\Antigravity.exe"
+"Antigravity","15524","C:\Users\pwen9\AppData\Local\Programs\Antigravity\Antigravity.exe"
+"Antigravity","17436","C:\Users\pwen9\AppData\Local\Programs\Antigravity\Antigravity.exe"
+"Antigravity","17844","C:\Users\pwen9\AppData\Local\Programs\Antigravity\Antigravity.exe"
+"Antigravity","17900","C:\Users\pwen9\AppData\Local\Programs\Antigravity\Antigravity.exe"
+"Antigravity","18260","C:\Users\pwen9\AppData\Local\Programs\Antigravity\Antigravity.exe"
+"Antigravity","18488","C:\Users\pwen9\AppData\Local\Programs\Antigravity\Antigravity.exe"
+"Antigravity","19208","C:\Users\pwen9\AppData\Local\Programs\Antigravity\Antigravity.exe"
+"Antigravity","20080","C:\Users\pwen9\AppData\Local\Programs\Antigravity\Antigravity.exe"
+"Antigravity","20656","C:\Users\pwen9\AppData\Local\Programs\Antigravity\Antigravity.exe"
+"Antigravity","20816","C:\Users\pwen9\AppData\Local\Programs\Antigravity\Antigravity.exe"
+"AppActions","22120","C:\Windows\SystemApps\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\AppActions.exe"
+"ApplicationFrameHost","19276","C:\Windows\system32\ApplicationFrameHost.exe"
+"AppProvisioningPlugin","20780",
+"audiodg","10768",
+"backgroundTaskHost","15692","C:\Windows\system32\backgroundTaskHost.exe"
+"chrome","2064","C:\Program Files\Google\Chrome\Application\chrome.exe"
+"chrome","5080","C:\Program Files\Google\Chrome\Application\chrome.exe"
+"chrome","5804","C:\Program Files\Google\Chrome\Application\chrome.exe"
+"chrome","7768","C:\Program Files\Google\Chrome\Application\chrome.exe"
+"chrome","17800","C:\Program Files\Google\Chrome\Application\chrome.exe"
+"chrome","17892","C:\Program Files\Google\Chrome\Application\chrome.exe"
+"chrome","21820","C:\Program Files\Google\Chrome\Application\chrome.exe"
+"chrome","22316","C:\Program Files\Google\Chrome\Application\chrome.exe"
+"chrome","22344","C:\Program Files\Google\Chrome\Application\chrome.exe"
+"ClickToDo","12364","C:\Windows\SystemApps\MicrosoftWindows.Client.CoreAI_cw5n1h2txyewy\ClickToDo.exe"
+"conhost","2796","C:\Windows\system32\conhost.exe"
+"conhost","8800","C:\Windows\system32\conhost.exe"
+"conhost","9660",
+"conhost","13908","C:\Windows\system32\conhost.exe"
+"conhost","14236","C:\Windows\system32\conhost.exe"
+"conhost","20832",
+"CrossDeviceResume","12344","C:\Windows\SystemApps\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\CrossDeviceResume.exe"
+"CrossEXService","12744",
+"csrss","780",
+"csrss","960",
+"ctfmon","18376",
+"DAX3API","4300",
+"DAX3API","10628",
+"dllhost","14112","C:\Windows\system32\DllHost.exe"
+"dwm","1668",
+"ElevocControlService","4364",
+"EPDCtrl","11248","C:\Windows\system32\EPDCtrl.exe"
+"EPDService","3044",
+"explorer","12124","C:\Windows\Explorer.EXE"
+"FileCoAuth","6488","C:\Users\pwen9\AppData\Local\Microsoft\OneDrive\26.051.0316.0004\FileCoAuth.exe"
+"fontdrvhost","1324",
+"fontdrvhost","1332",
+"GoodixSessionService","5168",
+"HncUpdateService","4488",
+"HncUpdateTray","17672","C:\Program Files (x86)\HNC\Office 2020\HncUtils\Service\HncUpdateTray.exe"
+"ibmpmsvc","4508",
+"Idle","0",
+"IntelAudioService","4516",
+"IntelGraphicsSoftware.Service","5300",
+"ipf_helper","10720","C:\Windows\System32\DriverStore\FileRepository\ipf_cpu.inf_amd64_09022c71eac15532\ipf_helper.exe"
+"ipf_uf","4580",
+"ipfsvc","4336",
+"ITSPowerMode","11388","C:\Windows\System32\DriverStore\FileRepository\litsdrv.inf_amd64_59184464213308df\x64\ITSPowerMode.exe"
+"KakaoTalk","19844","C:\Program Files (x86)\Kakao\KakaoTalk\KakaoTalk.exe"
+"language_server_windows_x64","12808","c:\Users\pwen9\AppData\Local\Programs\Antigravity\resources\app\extensions\antigravity\bin\language_server_windows_x64.exe"
+"language_server_windows_x64","22036","c:\Users\pwen9\AppData\Local\Programs\Antigravity\resources\app\extensions\antigravity\bin\language_server_windows_x64.exe"
+"LenovoVantage-(GenericMessagingAddin)","7996","C:\Program Files (x86)\Lenovo\VantageService\4.2601.21.0\LenovoVantage-(GenericMessagingAddin).exe"
+"LenovoVantage-(VantageCoreAddin)","18928",
+"LenovoVantageService","4752",
+"LITSSvc","4768",
+"LsaIso","1148",
+"LsaIssRpcServer","4680",
+"lsass","1156",
+"mc-fw-host","4840",
+"mc-fw-host","10756",
+"mc-neo-host","9000",
+"Memory Compression","3148",
+"MicrosoftStartFeedProvider","20264","C:\Program Files\WindowsApps\Microsoft.StartExperiencesApp_1.248.3.0_x64__8wekyb3d8bbwe\MicrosoftStartFeedProvider\MicrosoftStartFeedProvider.exe"
+"MixedRealityLinkSvc","4716",
+"MixedRealityPairingHelper","10868","C:\Program Files\WindowsApps\Microsoft.MixedRealityLink_26.3310.3210.0_x64__8wekyb3d8bbwe\Platform\MixedRealityPairingHelper.exe"
+"MpDefenderCoreService","4956",
+"mscopilot","14584","C:\Program Files (x86)\Microsoft\Copilot\Application\mscopilot.exe"
+"mscopilot","21060","C:\Program Files (x86)\Microsoft\Copilot\Application\mscopilot.exe"
+"mscopilot","21072","C:\Program Files (x86)\Microsoft\Copilot\Application\mscopilot.exe"
+"mscopilot","21280","C:\Program Files (x86)\Microsoft\Copilot\Application\mscopilot.exe"
+"mscopilot","21288","C:\Program Files (x86)\Microsoft\Copilot\Application\mscopilot.exe"
+"msedge","708","C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+"msedge","4356","C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+"msedge","8836","C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+"msedge","9972","C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+"msedge","13640","C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+"msedge","14052","C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+"msedge","14132","C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+"msedge","17124","C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+"msedge","17928","C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+"msedge","19396","C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+"msedge","19972","C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+"msedge","20420","C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+"msedge","20440","C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+"msedge","20852","C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+"msedge","21068","C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+"msedge","22504","C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"
+"msedgewebview2","5828","C:\Program Files (x86)\Microsoft\EdgeWebView\Application\147.0.3912.60\msedgewebview2.exe"
+"msedgewebview2","5836","C:\Program Files (x86)\Microsoft\EdgeWebView\Application\147.0.3912.60\msedgewebview2.exe"
+"msedgewebview2","13416","C:\Program Files (x86)\Microsoft\EdgeWebView\Application\147.0.3912.60\msedgewebview2.exe"
+"msedgewebview2","13692","C:\Program Files (x86)\Microsoft\EdgeWebView\Application\147.0.3912.60\msedgewebview2.exe"
+"msedgewebview2","14832","C:\Program Files (x86)\Microsoft\EdgeWebView\Application\147.0.3912.60\msedgewebview2.exe"
+"msedgewebview2","15556","C:\Program Files (x86)\Microsoft\EdgeWebView\Application\147.0.3912.60\msedgewebview2.exe"
+"msedgewebview2","15588","C:\Program Files (x86)\Microsoft\EdgeWebView\Application\147.0.3912.60\msedgewebview2.exe"
+"msedgewebview2","15880","C:\Program Files (x86)\Microsoft\EdgeWebView\Application\147.0.3912.60\msedgewebview2.exe"
+"msedgewebview2","15936","C:\Program Files (x86)\Microsoft\EdgeWebView\Application\147.0.3912.60\msedgewebview2.exe"
+"msedgewebview2","16080","C:\Program Files (x86)\Microsoft\EdgeWebView\Application\147.0.3912.60\msedgewebview2.exe"
+"msedgewebview2","16692","C:\Program Files (x86)\Microsoft\EdgeWebView\Application\147.0.3912.60\msedgewebview2.exe"
+"msedgewebview2","17012","C:\Program Files (x86)\Microsoft\EdgeWebView\Application\147.0.3912.60\msedgewebview2.exe"
+"msedgewebview2","17016","C:\Program Files (x86)\Microsoft\EdgeWebView\Application\147.0.3912.60\msedgewebview2.exe"
+"msedgewebview2","20180","C:\Program Files (x86)\Microsoft\EdgeWebView\Application\147.0.3912.60\msedgewebview2.exe"
+"msedgewebview2","20252","C:\Program Files (x86)\Microsoft\EdgeWebView\Application\147.0.3912.60\msedgewebview2.exe"
+"msedgewebview2","20520","C:\Program Files (x86)\Microsoft\EdgeWebView\Application\147.0.3912.60\msedgewebview2.exe"
+"msedgewebview2","20920","C:\Program Files (x86)\Microsoft\EdgeWebView\Application\147.0.3912.60\msedgewebview2.exe"
+"msedgewebview2","21560","C:\Program Files (x86)\Microsoft\EdgeWebView\Application\147.0.3912.60\msedgewebview2.exe"
+"msedgewebview2","21568","C:\Program Files (x86)\Microsoft\EdgeWebView\Application\147.0.3912.60\msedgewebview2.exe"
+"MsMpEng","5496",
+"NgcIso","4344",
+"node","16740","C:\Users\pwen9\AppData\Local\ms-playwright-go\1.50.1\node.exe"
+"node","19176","C:\Users\pwen9\AppData\Local\ms-playwright-go\1.50.1\node.exe"
+"Notepad","19940","C:\Program Files\WindowsApps\Microsoft.WindowsNotepad_11.2512.26.0_x64__8wekyb3d8bbwe\Notepad\Notepad.exe"
+"ObCrossEXService","4288",
+"OfficeClickToRun","4320",
+"OneDrive","10280","C:\Users\pwen9\AppData\Local\Microsoft\OneDrive\OneDrive.exe"
+"PhoneExperienceHost","19248","C:\Program Files\WindowsApps\Microsoft.YourPhone_1.26022.64.0_x64__8wekyb3d8bbwe\PhoneExperienceHost.exe"
+"PowerMgr","3276","C:\Windows\SysWOW64\Lenovo\PowerMgr\PowerMgr.exe"
+"powershell","4332","C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
+"powershell","5768","C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
+"PresentMonService","9596",
+"pyrefly","22072","c:\Users\pwen9\.antigravity\extensions\meta.pyrefly-0.61.0-win32-x64\bin\pyrefly.exe"
+"ReadyForService","5180",
+"Registry","180",
+"RuntimeBroker","12324","C:\Windows\System32\RuntimeBroker.exe"
+"RuntimeBroker","15176","C:\Windows\System32\RuntimeBroker.exe"
+"RuntimeBroker","17076","C:\Windows\System32\RuntimeBroker.exe"
+"RuntimeBroker","19712","C:\Windows\System32\RuntimeBroker.exe"
+"SearchHost","14808","C:\Windows\SystemApps\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\SearchHost.exe"
+"SearchIndexer","13004",
+"Secure System","140",
+"SecurityHealthService","13612",
+"SecurityHealthSystray","13404","C:\Windows\System32\SecurityHealthSystray.exe"
+"SenaryAdvancedFeaturesApp","12852",
+"SenaryAudioApp","14028","C:\Program Files\WindowsApps\SenaryTechnologyLimited.SenarySmartAudio_2.45.39.0_x64__dqz7eftfn33jw\SenaryAudioApp.exe"
+"SenaryAudioApp.Svc","5132",
+"servicehost","4912",
+"services","1120",
+"ShellExperienceHost","16604","C:\Windows\SystemApps\ShellExperienceHost_cw5n1h2txyewy\ShellExperienceHost.exe"
+"ShellHost","12016","C:\Windows\System32\ShellHost.exe"
+"shtctky","5528",
+"sihost","10748","C:\Windows\system32\sihost.exe"
+"SmartAppearanceSVC","12360","C:\Program Files\Lenovo\Lenovo Smart Meeting Components\Components\x64\SmartAppearanceAIService\SmartAppearanceSVC.exe"
+"SmartStandby","4824",
+"smss","676",
+"spoolsv","3896",
+"StartMenuExperienceHost","14764","C:\Windows\SystemApps\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\StartMenuExperienceHost.exe"
+"svchost","1180",
+"svchost","1212",
+"svchost","1292",
+"svchost","1472",
+"svchost","1512",
+"svchost","1652",
+"svchost","1776",
+"svchost","1784",
+"svchost","1796",
+"svchost","1808",
+"svchost","1832",
+"svchost","1896",
+"svchost","1944",
+"svchost","2032",
+"svchost","2108",
+"svchost","2172",
+"svchost","2216",
+"svchost","2276",
+"svchost","2356",
+"svchost","2408",
+"svchost","2544",
+"svchost","2760",
+"svchost","2872",
+"svchost","2960",
+"svchost","2980",
+"svchost","2996",
+"svchost","3060",
+"svchost","3068",
+"svchost","3208",
+"svchost","3264",
+"svchost","3280",
+"svchost","3412",
+"svchost","3456",
+"svchost","3544",
+"svchost","3696",
+"svchost","3768",
+"svchost","3796",
+"svchost","3804",
+"svchost","3852",
+"svchost","4036",
+"svchost","4088",
+"svchost","4200",
+"svchost","4212",
+"svchost","4264",
+"svchost","4284",
+"svchost","4308",
+"svchost","4612",
+"svchost","5228",
+"svchost","5324",
+"svchost","5380",
+"svchost","5516",
+"svchost","5736",
+"svchost","6696",
+"svchost","6712",
+"svchost","8084",
+"svchost","8300",
+"svchost","8484",
+"svchost","8768",
+"svchost","8888",
+"svchost","8896",
+"svchost","8904",
+"svchost","9264",
+"svchost","9632",
+"svchost","9872",
+"svchost","10032",
+"svchost","10312",
+"svchost","10360",
+"svchost","10556",
+"svchost","10852","C:\Windows\system32\svchost.exe"
+"svchost","10860","C:\Windows\system32\svchost.exe"
+"svchost","10956","C:\Windows\system32\svchost.exe"
+"svchost","11060","C:\Windows\system32\svchost.exe"
+"svchost","11288",
+"svchost","11628",
+"svchost","12056",
+"svchost","12884",
+"svchost","13184",
+"svchost","13672","C:\Windows\System32\svchost.exe"
+"svchost","13880","C:\Windows\system32\svchost.exe"
+"svchost","14504",
+"svchost","15068",
+"svchost","15156","C:\Windows\system32\svchost.exe"
+"svchost","15864",
+"svchost","17940",
+"svchost","17984","C:\Windows\system32\svchost.exe"
+"svchost","18572","C:\Windows\system32\svchost.exe"
+"svchost","18676",
+"svchost","20004",
+"svchost","20204",
+"svchost","21880",
+"svchost","21896",
+"svchost","21948",
+"System","4",
+"SystemSettings","16748","C:\Windows\ImmersiveControlPanel\SystemSettings.exe"
+"taskhostw","10540","C:\Windows\system32\taskhostw.exe"
+"TextInputHost","10520","C:\Windows\SystemApps\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\TextInputHost.exe"
+"tphkload","4676",
+"TPLSvc","5252",
+"tposd","10944","C:\Windows\System32\DriverStore\FileRepository\FNFA7F~1.INF\driver\TPOSD.EXE"
+"UDClientService","5332",
+"uihost","10712","C:\Program Files\McAfee\WebAdvisor\UIHost.exe"
+"UserOOBEBroker","18324","C:\Windows\System32\oobe\UserOOBEBroker.exe"
+"VirtualCamera_Installer","4800",
+"VirtualCameraService","10928","C:\Program Files\Lenovo\Lenovo Smart Meeting Components\Components\x64\VirtualCameraService\VirtualCameraService.exe"
+"vmcompute","8060",
+"vmnat","5484",
+"vmnetdhcp","5472",
+"vmware-authd","4628",
+"vmware-tray","20988","C:\Program Files (x86)\VMware\VMware Workstation\vmware-tray.exe"
+"vmware-usbarbitrator64","5076",
+"WidgetBoard","14692","C:\Program Files\WindowsApps\MicrosoftWindows.Client.WebExperience_526.1202.40.0_x64__cw5n1h2txyewy\WidgetBoard.exe"
+"WidgetService","14604","C:\Program Files\WindowsApps\Microsoft.WidgetsPlatformRuntime_1.6.15.0_x64__8wekyb3d8bbwe\WidgetService\WidgetService.exe"
+"wininit","664",
+"winlogon","1072",
+"wlanext","4644",
+"WmiPrvSE","1624",
+"WmiPrvSE","21808",
+"WMIRegistrationService","5548",
+"WorkloadsSessionHost","13980",
+"WorkloadsSessionHost","14316",
+"WorkloadsSessionHost","15228",
+"WorkloadsSessionHost","15568",
+"WorkloadsSessionHost","15612",
+"WorkloadsSessionHost","22112",
+"WorkloadsSessionManager","14172",
+"wslservice","5580",
+"WUDFCompanionHost","2004",
+"WUDFCompanionHost","4184",
+"WUDFHost","1368",
+"WUDFHost","1568",
+"WUDFHost","3720",
+"WUDFHost","3932",
+"WUDFHost","6088",
+"WUDFHost","8776",

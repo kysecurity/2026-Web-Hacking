@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .admin-container {
+        width: 100%;
+        max-width: 1200px;
+        margin: 0 auto;
+        background-color: var(--surface-color);
+        padding: 40px;
+        border-radius: 8px;
+        color: white;
+    }
+    .admin-title {
+        font-size: 1.8rem;
+        font-weight: bold;
+        margin-bottom: 30px;
+        color: #4da6ff;
+        border-bottom: 2px solid var(--border-color);
+        padding-bottom: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .user-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 20px;
+        font-size: 0.95rem;
+    }
+    .user-table th, .user-table td {
+        border: 1px solid var(--border-color);
+        padding: 12px 15px;
+        text-align: center;
+    }
+    .user-table th {
+        background-color: #1a1a1a;
+        color: var(--primary-color);
+        font-weight: 600;
+    }
+    .user-table tr:hover {
+        background-color: rgba(255, 255, 255, 0.05);
+    }
+    .action-btns {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+    }
+    .btn-edit {
+        background-color: #4da6ff;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 0.85rem;
+    }
+    .btn-delete {
+        background-color: #ff4d4d;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 4px;
+        border: none;
+        cursor: pointer;
+        font-size: 0.85rem;
+    }
+    .badge-admin {
+        background-color: #ffb84d;
+        color: #000;
+        padding: 3px 8px;
+        border-radius: 12px;
+        font-size: 0.8rem;
+        font-weight: bold;
+    }
+</style>
+
+<div class="admin-container">
+    <div class="admin-title">
+        <span>🌟 관리자 전용 페이지 - 회원 관리</span>
+        <a href="/admin/orders" class="btn btn-secondary" style="font-size: 1rem;">결제 내역 확인으로 이동</a>
+    </div>
+    
+    <table class="user-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>아이디(Username)</th>
+                <th>이름</th>
+                <th>휴대전화</th>
+                <th>이메일</th>
+                <th>가입일자</th>
+                <th>관리</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u['id'] }}</td>
+                <td>
+                    {{ u['username'] }}
+                    {% if u['username'] in ['admin', '21501010'] %}
+                    <br><span class="badge-admin">Admin</span>
+                    {% endif %}
+                </td>
+                <td>{{ u['name'] if u['name'] else '-' }}</td>
+                <td>{{ u['phone'] if u['phone'] else '-' }}</td>
+                <td>{{ u['email'] if u['email'] else '-' }}</td>
+                <td>{{ u['created_at'] }}</td>
+                <td>
+                    <div class="action-btns">
+                        <a href="/admin/users/edit/{{ u['id'] }}" class="btn-edit">수정</a>
+                        {% if u['username'] not in ['admin', '21501010'] %}
+                        <a href="/admin/users/delete/{{ u['id'] }}" class="btn-delete" onclick="return confirm('정말로 이 회원을 삭제하시겠습니까? 복구할 수 없습니다.');">삭제</a>
+                        {% endif %}
+                    </div>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7">가입된 회원이 없습니다.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

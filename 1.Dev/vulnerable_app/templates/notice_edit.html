@@ -1,0 +1,21 @@
+{% extends "community_base.html" %}
+
+{% block cs_content %}
+<h1>공지사항 수정</h1>
+<div class="form-container" style="max-width: 100%; margin: 0; box-shadow: none;">
+    <form action="/notice/edit/{{ notice[0] }}" method="POST">
+        <div class="form-group">
+            <label for="title">제목</label>
+            <input type="text" id="title" name="title" value="{{ notice[1] }}" required>
+        </div>
+        <div class="form-group">
+            <label for="content">내용</label>
+            <textarea id="content" name="content" rows="10" style="width: 100%; padding: 14px; background-color: #141414; border: 1px solid var(--border-color); color: white; border-radius: 6px; box-sizing: border-box; font-size: 1rem; font-family: inherit; resize: vertical;" required>{{ notice[2] }}</textarea>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn btn-block">수정완료</button>
+            <a href="/notice/view/{{ notice[0] }}" class="btn btn-secondary btn-block" style="text-align: center;">취소</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

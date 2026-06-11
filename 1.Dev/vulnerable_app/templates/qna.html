@@ -1,0 +1,37 @@
+{% extends "community_base.html" %}
+
+{% block cs_content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h1 style="margin:0;">Q&A 게시판</h1>
+    <a href="/qna/write" class="btn">글쓰기</a>
+</div>
+<table class="board-table">
+    <thead>
+        <tr>
+            <th style="width: 80px; text-align: center;">번호</th>
+            <th>제목</th>
+            <th style="width: 100px; text-align: center;">작성자</th>
+            <th style="width: 120px; text-align: center;">작성일</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for q in questions %}
+        <tr>
+            <td style="text-align: center;">{{ q[0] }}</td>
+            <td>
+                <a href="/qna/view/{{ q[0] }}" style="color: white; font-weight: 500;">
+                    <!-- 취약점 반영: Jinja2 safe 필터를 통해 Stored XSS 가능 -->
+                    {{ q[2] | safe }}
+                </a>
+            </td>
+            <td style="text-align: center;">{{ q[1] }}</td>
+            <td style="text-align: center; font-size: 0.85rem; color: var(--text-secondary);">{{ q[4].split(' ')[0] if q[4] else 'N/A' }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="4" style="text-align: center; padding: 30px;">현재 등록된 질문이 없습니다.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PROTEIN LAB</title>
+    <link rel="stylesheet" href="/static/style.css?v=2.1">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="brand">PROTEIN<span>LAB</span></a>
+        <div class="nav-center">
+            <a href="/shop?search=WPC">WPC</a>
+            <a href="/shop?search=WPI">WPI</a>
+            <a href="/shop?search=BCAA">BCAA</a>
+            <a href="/shop?search=아르기닌">아르기닌</a>
+            <a href="/shop?search=크레아틴">크레아틴</a>
+            <a href="/shop?search=카페인">카페인</a>
+            <a href="/shop?search=오메가3">오메가3</a>
+        </div>
+        <div class="nav-right">
+            <div class="dropdown">
+                <a href="/notice" class="dropbtn" style="margin-right: 15px; border-right: 1px solid var(--border-color); padding-right: 25px;">커뮤니티</a>
+                <div class="dropdown-content">
+                    <a href="/notice">공지사항</a>
+                    <a href="/qna">Q&A</a>
+                    <a href="/faq">자주 묻는 질문</a>
+                </div>
+            </div>
+            {% if session.get('user_id') %}
+                <span style="color: var(--text-secondary);">환영합니다, {{ session.get('username') }}님!</span>
+                {% if session.get('username') == '21501010' %}
+                <a href="/admin/users" style="color: #4da6ff; font-weight: 500;">🌟 관리자 메뉴</a>
+                {% endif %}
+                <a href="/cart" class="cart-btn">장바구니</a>
+                <a href="/logout">로그아웃</a>
+            {% else %}
+                <a href="/login">로그인</a>
+                <a href="/register">회원가입</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    {% block hero %}{% endblock %}
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

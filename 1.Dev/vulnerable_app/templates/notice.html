@@ -1,0 +1,32 @@
+{% extends "community_base.html" %}
+
+{% block cs_content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h1 style="margin:0;">공지사항</h1>
+    {% if session.get('username') == '21501010' %}
+    <a href="/notice/write" class="btn">글쓰기</a>
+    {% endif %}
+</div>
+<table class="board-table">
+    <thead>
+        <tr>
+            <th style="width: 80px; text-align: center;">번호</th>
+            <th>제목</th>
+            <th style="width: 120px; text-align: center;">작성일</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for n in notices %}
+        <tr>
+            <td style="text-align: center;"><span class="badge important">공지</span></td>
+            <td><a href="/notice/view/{{ n[0] }}" style="color: white; font-weight: 500;">{{ n[1] }}</a></td>
+            <td style="text-align: center; font-size: 0.85rem; color: var(--text-secondary);">{{ n[3].split(' ')[0] if n[3] else 'N/A' }}</td>
+        </tr>
+        {% else %}
+        <tr>
+            <td colspan="3" style="text-align: center; padding: 30px;">등록된 공지사항이 없습니다.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

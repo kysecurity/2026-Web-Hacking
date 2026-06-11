@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block content %}
+<style>
+    .register-layout {
+        width: 100%;
+        max-width: 800px;
+        margin: 0 auto;
+        background-color: var(--surface-color);
+        padding: 40px;
+        border-radius: 8px;
+        color: white;
+    }
+    .register-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 20px;
+        border-bottom: 2px solid var(--border-color);
+        padding-bottom: 15px;
+    }
+    .form-group-horizontal {
+        display: flex;
+        border-bottom: 1px solid var(--border-color);
+        padding: 20px 0;
+        align-items: flex-start;
+    }
+    .form-label {
+        width: 150px;
+        font-weight: 500;
+        flex-shrink: 0;
+        padding-top: 10px;
+    }
+    .form-label span.req {
+        color: var(--primary-color);
+        margin-left: 5px;
+    }
+    .form-input-area {
+        flex-grow: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+    .form-input-area input[type="text"],
+    .form-input-area input[type="password"],
+    .form-input-area input[type="email"],
+    .form-input-area select {
+        width: 100%;
+        padding: 12px;
+        background-color: #0d0d0d;
+        border: 1px solid var(--border-color);
+        color: white;
+        border-radius: 4px;
+        box-sizing: border-box;
+    }
+    .form-input-area input:focus, .form-input-area select:focus {
+        border-color: var(--primary-color);
+        outline: none;
+    }
+    .hint-text {
+        font-size: 0.85rem;
+        color: var(--text-secondary);
+        margin-top: 5px;
+    }
+    .phone-inputs {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .phone-inputs select, .phone-inputs input {
+        width: 30%;
+    }
+    .submit-area {
+        margin-top: 40px;
+        text-align: center;
+    }
+    .btn-register {
+        padding: 15px 40px;
+        font-size: 1.1rem;
+        width: 100%;
+    }
+</style>
+
+<div class="register-layout">
+    <div class="register-title">
+        필수입력 정보
+    </div>
+    
+    {% if error %}
+        <div class="alert" style="margin-bottom: 20px;">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST" action="/register" id="registerForm">
+        <!-- 아이디 -->
+        <div class="form-group-horizontal">
+            <div class="form-label">아이디<span class="req">*</span></div>
+            <div class="form-input-area">
+                <input type="text" id="username" name="username" required autocomplete="off">
+                <div class="hint-text">(영문소문자/숫자, 4~16자)</div>
+            </div>
+        </div>
+        
+        <!-- 비밀번호 -->
+        <div class="form-group-horizontal">
+            <div class="form-label">비밀번호<span class="req">*</span></div>
+            <div class="form-input-area">
+                <input type="password" id="password" name="password" required autocomplete="off">
+                <div class="hint-text">(영문 대소문자/숫자/특수문자 중 2가지 이상 조합, 8자 이상)</div>
+            </div>
+        </div>
+
+        <!-- 비밀번호 확인 -->
+        <div class="form-group-horizontal">
+            <div class="form-label">비밀번호 확인<span class="req">*</span></div>
+            <div class="form-input-area">
+                <input type="password" id="password_confirm" name="password_confirm" required autocomplete="off">
+                <div class="hint-text" id="pw_match_msg" style="color: #ff6b6b; display: none;">비밀번호가 일치하지 않습니다.</div>
+            </div>
+        </div>
+
+        <!-- 이름 -->
+        <div class="form-group-horizontal">
+            <div class="form-label">이름<span class="req">*</span></div>
+            <div class="form-input-area">
+                <input type="text" id="name" name="name" required>
+            </div>
+        </div>
+
+        <!-- 주소 -->
+        <div class="form-group-horizontal">
+            <div class="form-label">주소<span class="req">*</span></div>
+            <div class="form-input-area">
+                <input type="text" id="address_main" name="address_main" placeholder="기본주소" required>
+                <input type="text" id="address_detail" name="address_detail" placeholder="나머지 주소(선택 입력 가능)">
+            </div>
+        </div>
+
+        <!-- 휴대전화 -->
+        <div class="form-group-horizontal">
+            <div class="form-label">휴대전화<span class="req">*</span></div>
+            <div class="form-input-area">
+                <div class="phone-inputs">
+                    <select name="phone1" required style="color: white; background-color: #0d0d0d;">
+                        <option value="010">010</option>
+                        <option value="011">011</option>
+                        <option value="016">016</option>
+                        <option value="017">017</option>
+                        <option value="018">018</option>
+                        <option value="019">019</option>
+                    </select>
+                    <span>-</span>
+                    <input type="text" name="phone2" maxlength="4" required>
+                    <span>-</span>
+                    <input type="text" name="phone3" maxlength="4" required>
+                </div>
+            </div>
+        </div>
+
+        <!-- 이메일 -->
+        <div class="form-group-horizontal">
+            <div class="form-label">이메일<span class="req">*</span></div>
+            <div class="form-input-area">
+                <input type="email" id="email" name="email" required>
+            </div>
+        </div>
+
+        <div class="submit-area">
+            <button type="submit" class="btn btn-register">가입하기</button>
+        </div>
+        
+        <div style="text-align: center; margin-top: 25px;">
+            <a href="/login" style="font-size: 0.95rem; color: var(--text-secondary);">이미 계정이 있으신가요? 로그인</a>
+        </div>
+    </form>
+</div>
+
+<script>
+document.getElementById('registerForm').addEventListener('submit', function(e) {
+    var pw = document.getElementById('password').value;
+    var pw_confirm = document.getElementById('password_confirm').value;
+    
+    // 비밀번호 정규식 검사
+    var types = 0;
+    if (/[a-zA-Z]/.test(pw)) types++;
+    if (/[0-9]/.test(pw)) types++;
+    if (/[^a-zA-Z0-9]/.test(pw)) types++; // 특수문자
+    
+    if (pw.length < 8 || types < 2) {
+        alert("비밀번호는 영문 대소문자/숫자/특수문자 중 2가지 이상 조합, 8자 이상이어야 합니다.");
+        e.preventDefault();
+        return false;
+    }
+    
+    if (pw !== pw_confirm) {
+        document.getElementById('pw_match_msg').style.display = 'block';
+        e.preventDefault();
+        return false;
+    } else {
+        document.getElementById('pw_match_msg').style.display = 'none';
+    }
+});
+
+document.getElementById('password_confirm').addEventListener('input', function() {
+    var pw = document.getElementById('password').value;
+    var pw_confirm = this.value;
+    if (pw !== pw_confirm && pw_confirm.length > 0) {
+        document.getElementById('pw_match_msg').style.display = 'block';
+    } else {
+        document.getElementById('pw_match_msg').style.display = 'none';
+    }
+});
+</script>
+{% endblock %}

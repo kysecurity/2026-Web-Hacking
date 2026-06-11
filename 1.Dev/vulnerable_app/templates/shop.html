@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block hero %}
+<div class="hero-carousel">
+    <div class="carousel-inner" id="heroCarousel">
+        <div class="carousel-item active" style="background-image: url('/static/images/wpc_choco.png');">
+            <div class="carousel-content">
+                <h2>WPC 100% PROTEIN CHOCOLATE</h2>
+                <p>가성비 최고의 머슬 빌더, 진한 초코맛 유청 단백질</p>
+            </div>
+        </div>
+        <div class="carousel-item" style="background-image: url('/static/images/wpi_strawberry.png');">
+            <div class="carousel-content">
+                <h2>WPI ISOLATE STRAWBERRY</h2>
+                <p>유당불내증 걱정 없는 프리미엄 단백질, 상큼한 딸기맛</p>
+            </div>
+        </div>
+        <div class="carousel-item" style="background-image: url('/static/images/wpi_oreo.png');">
+            <div class="carousel-content">
+                <h2>PLATINUM WPI OREO</h2>
+                <p>압도적인 흡수율과 환상적인 쿠키앤크림 오레오맛의 조화</p>
+            </div>
+        </div>
+        <div class="carousel-item" style="background-image: url('/static/images/creatine_unflavored.png');">
+            <div class="carousel-content">
+                <h2>PURE CREATINE</h2>
+                <p>근력 폭발! 순수 크레아틴 모노하이드레이트, 파워를 더하다</p>
+            </div>
+        </div>
+        <div class="carousel-item" style="background-image: url('/static/images/caffeine_unflavored.png');">
+            <div class="carousel-content">
+                <h2>CAFFEINE BOOSTER</h2>
+                <p>운동 전 강력한 집중력과 에너지를 끌어올리는 퓨어 카페인 파우더</p>
+            </div>
+        </div>
+        <div class="carousel-item" style="background-image: url('/static/images/bcaa_pineapple.png');">
+            <div class="carousel-content">
+                <h2>ANTI-CATABOLIC BCAA</h2>
+                <p>운동 중 근손실 방지와 회복을 돕는 새콤달콤 파인애플맛 아미노산</p>
+            </div>
+        </div>
+        <div class="carousel-item" style="background-image: url('/static/images/arginine_plum.png');">
+            <div class="carousel-content">
+                <h2>L-ARGININE PUMP</h2>
+                <p>혈관 확장과 폭발적인 펌핑감을 위한 얼음 동동 자두맛 아르기닌</p>
+            </div>
+        </div>
+        <div class="carousel-item" style="background-image: url('/static/images/omega_pills.png');">
+            <div class="carousel-content">
+                <h2>SPORTS OMEGA-3</h2>
+                <p>염증 완화 및 관절 회복을 돕는 프리미엄 연질 캡슐 오메가3</p>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const items = document.querySelectorAll('#heroCarousel .carousel-item');
+        let currentIdx = 0;
+        setInterval(() => {
+            items[currentIdx].classList.remove('active');
+            currentIdx = (currentIdx + 1) % items.length;
+            items[currentIdx].classList.add('active');
+        }, 4000); // 4 seconds
+    });
+</script>
+{% endblock %}
+
+{% block content %}
+<div style="text-align: center; margin-bottom: 40px; margin-top: 50px;">
+    <h1>근성장을 위한 완벽한 한 스쿱</h1>
+    <p style="color: var(--text-secondary);">프리미엄 헬스 보충제를 최고 할인율로 만나보세요.</p>
+</div>
+
+<form action="/shop" method="GET" class="search-bar">
+    <input type="text" name="search" placeholder="원하는 보충제를 검색하세요 (예: WPI, 사과맛)" autocomplete="off">
+    <button type="submit" class="btn">검색</button>
+</form>
+
+{% if search_query %}
+<!-- 🚨 취약점 B: Reflected XSS -->
+<div style="margin-bottom: 30px; font-size: 1.1rem; color: var(--text-secondary); text-align: center;">
+    <p>검색어 '<strong style="color: white;">{{ search_query | safe }}</strong>'에 대한 결과입니다.</p>
+</div>
+{% endif %}
+
+<div class="product-grid">
+    {% for p in products %}
+    <div class="product-card">
+        <img src="/static/images/{{ p['image_url'] }}" alt="{{ p['name'] }}" onerror="this.src='https://via.placeholder.com/300x200/222222/e50914?text=IMAGE+NOT+FOUND'">
+        <h3>{{ p['name'] }}</h3>
+        <p class="desc">{{ p['description'] }}</p>
+        <div class="price" style="color: transparent; user-select: none;">.</div>
+        <a href="/product/{{ p['id'] }}" class="btn btn-block">상세 보기</a>
+    </div>
+    {% else %}
+    <p style="grid-column: 1 / -1; text-align: center;">등록된 상품이 없습니다.</p>
+    {% endfor %}
+</div>
+{% endblock %}
