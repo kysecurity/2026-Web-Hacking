@@ -1,0 +1,24 @@
+# ============================================================
+#  robots.txt - 크롤러 접근 차단 (정보 수집 방지)
+#  실제로는 .htaccess에서 이 파일 자체를 차단함
+# ============================================================
+
+User-agent: *
+Disallow: /admin/
+Disallow: /config/
+Disallow: /includes/
+Disallow: /logs/
+Disallow: /auth/
+Disallow: /uploads/
+Disallow: /board/write.php
+Disallow: /board/edit.php
+Disallow: /board/delete.php
+Disallow: /board/download.php
+Disallow: /install.php
+Disallow: /metrics.php
+Disallow: /error.php
+
+# 검색 엔진도 최소한만 허용
+Allow: /
+Allow: /shop/
+Allow: /index.php

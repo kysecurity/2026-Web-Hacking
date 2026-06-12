@@ -1,0 +1,90 @@
+﻿# ============================================================
+#  Alertmanager 설정 - 사이트 다운 시 자동 URL 전환 알림
+# ============================================================
+
+global:
+  resolve_timeout: 5m
+  smtp_smarthost: 'smtp.gmail.com:587'
+  smtp_from: 'alert@m1nu-kit.com'
+  smtp_auth_username: 'alert@m1nu-kit.com'
+  smtp_auth_password: 'your_email_password'
+
+# ---- 알림 라우팅 ----
+route:
+  receiver: 'default'
+  group_by: ['alertname', 'severity']
+  group_wait:      30s
+  group_interval:  5m
+  repeat_interval: 4h
+
+  routes:
+    # 사이트 다운 - 즉시 알림 + URL 전환 웹훅
+    - match:
+        alertname: WebsiteDown
+      receiver: 'website-down-handler'
+      group_wait: 10s
+      repeat_interval: 1m
+
+    # 보안 공격 - 즉시 알림
+    - match_re:
+        alertname: '(BruteForceAttack|SQLInjectionAttempts)'
+      receiver: 'security-alert'
+      group_wait: 0s
+
+    # 심각 이벤트
+    - match:
+        severity: critical
+      receiver: 'critical-alert'
+      group_wait: 10s
+
+receivers:
+  # 기본 알림
+  - name: 'default'
+    email_configs:
+      - to: 'admin@m1nu-kit.com'
+        send_resolved: true
+        headers:
+          subject: '[M1Nu kit] {{ .GroupLabels.alertname }} 알림'
+
+  # 사이트 다운 처리 (URL 전환 웹훅 포함)
+  - name: 'website-down-handler'
+    email_configs:
+      - to: 'admin@m1nu-kit.com'
+        send_resolved: true
+        html: |
+          <h2>🚨 M1Nu kit 사이트 다운!</h2>
+          <p>{{ range .Alerts }}{{ .Annotations.description }}{{ end }}</p>
+          <p>백업 URL로 자동 전환 중...</p>
+    webhook_configs:
+      # 사이트 다운 시 자동 URL 전환 처리 웹훅
+      - url: 'http://localhost/monitoring/failover-webhook.php'
+        send_resolved: true
+        http_config:
+          bearer_token: 'webhook_secret_token_2024'
+
+  # 보안 알림
+  - name: 'security-alert'
+    email_configs:
+      - to: 'security@m1nu-kit.com'
+        send_resolved: false
+        headers:
+          subject: '[보안경고] {{ .GroupLabels.alertname }}'
+        html: |
+          <h2>⚠️ 보안 경고</h2>
+          {{ range .Alerts }}
+          <p><strong>{{ .Annotations.summary }}</strong></p>
+          <p>{{ .Annotations.description }}</p>
+          {{ end }}
+
+  # 심각 알림
+  - name: 'critical-alert'
+    email_configs:
+      - to: 'admin@m1nu-kit.com'
+        send_resolved: true
+
+inhibit_rules:
+  - source_match:
+      severity: 'critical'
+    target_match:
+      severity: 'warning'
+    equal: ['alertname', 'instance']

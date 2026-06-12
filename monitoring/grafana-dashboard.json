@@ -1,0 +1,76 @@
+﻿{
+  "__inputs": [{"name": "DS_PROMETHEUS", "type": "datasource", "pluginId": "prometheus"}],
+  "title": "M1Nu kit 밀키트몰 모니터링",
+  "description": "웹사이트 가용성, 보안 이벤트, 서버 리소스 통합 대시보드",
+  "tags": ["m1nukit", "security", "web"],
+  "timezone": "Asia/Seoul",
+  "panels": [
+    {
+      "title": "사이트 가용성",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 0},
+      "targets": [{"expr": "probe_success{job=\"blackbox_http\"}", "legendFormat": "{{instance}}"}],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [{"type": "value", "options": {"0": {"text": "DOWN", "color": "red"}, "1": {"text": "UP", "color": "green"}}}]
+        }
+      }
+    },
+    {
+      "title": "로그인 실패 (1시간)",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 0},
+      "targets": [{"expr": "m1nukit_login_failures_1h", "legendFormat": "실패"}],
+      "fieldConfig": {"defaults": {"thresholds": {"steps": [{"value": 0, "color": "green"}, {"value": 10, "color": "yellow"}, {"value": 30, "color": "red"}]}}}
+    },
+    {
+      "title": "차단된 IP",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 4, "x": 8, "y": 0},
+      "targets": [{"expr": "m1nukit_blocked_ips_active", "legendFormat": "차단"}],
+      "fieldConfig": {"defaults": {"thresholds": {"steps": [{"value": 0, "color": "green"}, {"value": 5, "color": "yellow"}, {"value": 20, "color": "red"}]}}}
+    },
+    {
+      "title": "보안 이벤트 (24h)",
+      "type": "stat",
+      "gridPos": {"h": 4, "w": 4, "x": 12, "y": 0},
+      "targets": [{"expr": "m1nukit_security_events_24h", "legendFormat": "이벤트"}]
+    },
+    {
+      "title": "CPU 사용률",
+      "type": "gauge",
+      "gridPos": {"h": 5, "w": 6, "x": 0, "y": 4},
+      "targets": [{"expr": "100 - (avg(rate(node_cpu_seconds_total{mode=\"idle\"}[5m])) * 100)", "legendFormat": "CPU %"}],
+      "fieldConfig": {"defaults": {"min": 0, "max": 100, "unit": "percent", "thresholds": {"steps": [{"value": 0, "color": "green"}, {"value": 70, "color": "yellow"}, {"value": 85, "color": "red"}]}}}
+    },
+    {
+      "title": "메모리 사용률",
+      "type": "gauge",
+      "gridPos": {"h": 5, "w": 6, "x": 6, "y": 4},
+      "targets": [{"expr": "(1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100", "legendFormat": "메모리 %"}],
+      "fieldConfig": {"defaults": {"min": 0, "max": 100, "unit": "percent", "thresholds": {"steps": [{"value": 0, "color": "green"}, {"value": 75, "color": "yellow"}, {"value": 90, "color": "red"}]}}}
+    },
+    {
+      "title": "HTTP 응답 시간",
+      "type": "timeseries",
+      "gridPos": {"h": 6, "w": 12, "x": 0, "y": 9},
+      "targets": [{"expr": "probe_duration_seconds{job=\"blackbox_http\"}", "legendFormat": "{{instance}}"}],
+      "fieldConfig": {"defaults": {"unit": "s"}}
+    },
+    {
+      "title": "보안 이벤트 타입별",
+      "type": "piechart",
+      "gridPos": {"h": 6, "w": 6, "x": 12, "y": 9},
+      "targets": [{"expr": "m1nukit_security_event_type_24h", "legendFormat": "{{type}}"}]
+    },
+    {
+      "title": "로그인 성공 vs 실패",
+      "type": "timeseries",
+      "gridPos": {"h": 6, "w": 6, "x": 0, "y": 15},
+      "targets": [
+        {"expr": "m1nukit_login_success_1h", "legendFormat": "성공"},
+        {"expr": "m1nukit_login_failures_1h", "legendFormat": "실패"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+﻿# ============================================================
+#  Prometheus 설정 파일
+#  M1Nu kit 밀키트몰 모니터링
+#
+#  실행: prometheus --config.file=prometheus.yml
+# ============================================================
+
+global:
+  scrape_interval:     15s   # 15초마다 메트릭 수집
+  evaluation_interval: 15s
+  scrape_timeout:      10s
+
+# Alertmanager 연동 (알림 발송)
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - 'localhost:9093'
+
+# 알림 규칙 파일
+rule_files:
+  - "alert_rules.yml"
+
+# ---- 스크레이프 대상 ----
+scrape_configs:
+
+  # 1. Prometheus 자기 자신 모니터링
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # 2. M1Nu kit 웹 애플리케이션 메트릭
+  - job_name: 'm1nukit_webapp'
+    scrape_interval: 30s
+    static_configs:
+      - targets: ['localhost:80']
+    metrics_path: '/metrics.php'
+    params:
+      token: ['prometheus_metrics_secret_2024']
+    honor_labels: true
+
+  # 3. Node Exporter (서버 시스템 메트릭: CPU, 메모리, 디스크, 네트워크)
+  - job_name: 'node_exporter'
+    static_configs:
+      - targets: ['localhost:9100']
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: instance
+        replacement: 'm1nukit-server'
+
+  # 4. MySQL Exporter (DB 성능 모니터링)
+  - job_name: 'mysql_exporter'
+    static_configs:
+      - targets: ['localhost:9104']
+
+  # 5. Apache/Nginx Exporter (웹서버 메트릭)
+  - job_name: 'apache_exporter'
+    static_configs:
+      - targets: ['localhost:9117']
+
+  # 6. Blackbox Exporter (외부 URL 모니터링 - 사이트 다운 감지)
+  #    --> 이 설정으로 사이트 다운 시 알림 발송
+  - job_name: 'blackbox_http'
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - 'https://localhost'           # 주 사이트
+          - 'https://backup.m1nu-kit.com' # 백업 사이트
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: 'localhost:9115'  # Blackbox Exporter 주소

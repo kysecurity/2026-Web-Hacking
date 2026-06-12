@@ -1,0 +1,277 @@
+/* ============================================================
+   M1Nu kit 밀키트몰 - 메인 스타일시트
+   ============================================================ */
+
+/* ---- 기본 설정 ---- */
+:root {
+    --primary:   #2e7d32;
+    --primary-l: #43a047;
+    --primary-d: #1b5e20;
+    --accent:    #ff6f00;
+    --bg-light:  #f8faf8;
+    --shadow:    0 2px 12px rgba(0,0,0,.08);
+    --radius:    10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg-light);
+    color: #222;
+    line-height: 1.7;
+}
+
+/* ---- 상단 공지 바 ---- */
+.top-notice-bar {
+    background: var(--primary);
+    color: #fff;
+    text-align: center;
+    padding: 6px 0;
+    font-size: 0.78rem;
+}
+
+/* ---- 네비게이션 ---- */
+.navbar { padding: 12px 0; border-bottom: 1px solid #e8e8e8; }
+
+.brand-icon  { font-size: 1.6rem; }
+.brand-name  { font-size: 1.3rem; font-weight: 900; color: var(--primary); margin-left: 4px; }
+.brand-sub   { font-size: 0.75rem; color: #888; margin-left: 2px; }
+
+/* ---- 로고 ---- */
+.logo-wrap { display: flex; align-items: center; text-decoration: none; }
+.logo-img  { height: 48px; width: auto; display: block; }
+.logo-svg  { display: block; height: 44px; width: auto; }
+
+.search-form .form-control { border-radius: 20px 0 0 20px; font-size: 0.85rem; }
+.search-form .btn           { border-radius: 0 20px 20px 0; }
+
+.cart-badge {
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%;
+    padding: 0 5px;
+    font-size: 0.7rem;
+    position: relative;
+    top: -8px;
+    left: -4px;
+}
+
+/* ---- 히어로 섹션 ---- */
+.hero-section {
+    background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 40%, #a5d6a7 100%);
+    min-height: 480px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.hero-section::before {
+    content: '';
+    position: absolute;
+    right: -100px;
+    top: -100px;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(255,255,255,.3) 0%, transparent 70%);
+    border-radius: 50%;
+}
+
+.hero-overlay { width: 100%; padding: 60px 0; }
+
+.hero-badge {
+    background: rgba(46,125,50,.12);
+    color: var(--primary);
+    border: 1px solid rgba(46,125,50,.25);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    display: inline-block;
+    margin-bottom: 16px;
+}
+
+.hero-title {
+    font-size: 2.8rem;
+    font-weight: 900;
+    line-height: 1.2;
+    margin-bottom: 16px;
+    color: #1a1a1a;
+}
+
+.hero-subtitle { font-size: 1.05rem; color: #555; margin-bottom: 28px; }
+.hero-btn      { padding: 12px 28px; font-weight: 600; border-radius: 30px; }
+.hero-stats    { font-size: 0.85rem; color: #666; }
+
+@media (max-width: 768px) {
+    .hero-title   { font-size: 1.9rem; }
+    .hero-subtitle { font-size: 0.9rem; }
+}
+
+/* ---- 카테고리 카드 ---- */
+.category-card {
+    transition: transform .2s, box-shadow .2s;
+    border: 1px solid #e8e8e8;
+    border-radius: var(--radius);
+}
+.category-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+    border-color: var(--primary-l);
+}
+.category-emoji { font-size: 2.2rem; margin-bottom: 6px; }
+
+/* ---- 상품 카드 ---- */
+.product-card {
+    border: 1px solid #e8e8e8;
+    border-radius: var(--radius);
+    transition: transform .2s, box-shadow .2s;
+    overflow: hidden;
+}
+.product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0,0,0,.12);
+}
+
+.product-img-wrap  { overflow: hidden; height: 160px; }
+.product-img       { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
+.product-card:hover .product-img { transform: scale(1.05); }
+
+.product-img-placeholder {
+    height: 160px;
+    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+}
+.product-img-placeholder.small { height: 100px; font-size: 2rem; }
+
+.product-name a { font-size: 0.88rem; font-weight: 600; text-decoration: none; }
+.product-name a:hover { color: var(--primary) !important; }
+
+/* ---- 상품 상세 이미지 플레이스홀더 ---- */
+.product-detail-img-placeholder {
+    height: 320px;
+    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 5rem;
+}
+
+/* ---- 신뢰도 섹션 ---- */
+.trust-section  { background: #fff; }
+.trust-icon     { font-size: 2.5rem; }
+.trust-item     { padding: 20px 10px; }
+
+/* ---- CTA 섹션 ---- */
+.cta-section {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-d) 100%);
+}
+
+/* ---- 게시판 ---- */
+.board-search-wrap { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+.board-list .table { margin: 0; }
+.board-title-link  { text-decoration: none; color: #222; font-weight: 500; }
+.board-title-link:hover { color: var(--primary); }
+
+/* ---- 인증 페이지 ---- */
+.auth-card { border: none; border-radius: 16px; }
+.auth-card .card-body { padding: 2rem; }
+
+/* 비밀번호 강도 바 */
+.password-strength { height: 6px; background: #eee; border-radius: 3px; overflow: hidden; }
+.strength-fill     { height: 100%; border-radius: 3px; transition: width .3s, background .3s; }
+
+/* ---- 관리자 ---- */
+.stat-card .card-body { padding: 1.25rem; }
+.stat-card .fa-2x     { opacity: 0.4; }
+
+/* ---- 에러 페이지 ---- */
+.error-page      { padding: 60px 0; }
+.error-code      { font-size: 8rem; font-weight: 900; color: #e0e0e0; line-height: 1; }
+
+/* ---- 게시글 내용 ---- */
+.post-content { min-height: 200px; white-space: pre-wrap; word-break: break-word; font-size: 0.95rem; line-height: 1.8; }
+
+/* ---- 댓글 ---- */
+.comment-item:last-child { border-bottom: none !important; }
+
+/* ---- 푸터 ---- */
+.site-footer { background: #1a1a2e; color: #aaa; padding: 50px 0 20px; }
+.footer-brand { color: #fff; font-size: 1.3rem; font-weight: 700; }
+.footer-heading { color: #fff; font-size: 0.85rem; font-weight: 600; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+.footer-links   { list-style: none; padding: 0; }
+.footer-links li { margin-bottom: 8px; }
+.footer-links a  { color: #aaa; text-decoration: none; font-size: 0.85rem; }
+.footer-links a:hover { color: var(--primary-l); }
+.footer-contact p    { margin-bottom: 6px; font-size: 0.85rem; }
+.footer-social       { margin-top: 12px; }
+.social-link         { color: #aaa; font-size: 1.2rem; margin-right: 12px; text-decoration: none; }
+.social-link:hover   { color: var(--primary-l); }
+.footer-divider      { border-color: #333; margin: 20px 0; }
+.footer-bottom a     { font-size: 0.8rem; }
+
+/* ---- 메인 컨텐츠 여백 ---- */
+.main-content { min-height: calc(100vh - 300px); }
+
+/* ---- 스크롤바 ---- */
+::-webkit-scrollbar       { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f1f1; }
+::-webkit-scrollbar-thumb { background: #bbb; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #888; }
+
+/* ---- 반응형 조정 ---- */
+@media (max-width: 576px) {
+    .hero-section { min-height: 360px; }
+    .hero-btn     { padding: 10px 20px; font-size: 0.9rem; }
+    .auth-card .card-body { padding: 1.5rem 1rem; }
+}
+
+/* ---- 로딩 애니메이션 ---- */
+.spinner-grow-sm { width: 0.6rem; height: 0.6rem; }
+
+/* ---- 섹션 헤더 ---- */
+.section-header { padding-bottom: 8px; border-bottom: 2px solid #e8f5e9; }
+
+/* ---- 토스트/알림 ---- */
+.alert-sm { padding: 0.5rem 1rem; font-size: 0.875rem; }
+
+/* ---- 가격 ---- */
+.price-section { padding: 16px 0; border-top: 1px solid #eee; border-bottom: 1px solid #eee; }
+
+/* ---- 태그/뱃지 조정 ---- */
+.badge { font-weight: 500; }
+
+/* ---- 폼 포커스 ---- */
+.form-control:focus {
+    border-color: var(--primary-l);
+    box-shadow: 0 0 0 0.2rem rgba(46,125,50,.15);
+}
+
+.btn-success {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+.btn-success:hover {
+    background-color: var(--primary-d);
+    border-color: var(--primary-d);
+}
+.btn-outline-success {
+    color: var(--primary);
+    border-color: var(--primary);
+}
+.btn-outline-success:hover {
+    background-color: var(--primary);
+    border-color: var(--primary);
+}
+.text-success { color: var(--primary) !important; }
+.bg-success   { background-color: var(--primary) !important; }
+.border-success { border-color: var(--primary) !important; }
+
+/* ---- 폰트 모노스페이스 ---- */
+.font-monospace { font-family: 'Courier New', Courier, monospace; font-size: 0.85rem; }

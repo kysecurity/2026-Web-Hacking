@@ -1,0 +1,112 @@
+# ============================================================
+#  Prometheus 알림 규칙
+#  - 사이트 다운 감지 → 자동 URL 전환
+#  - 무차별 대입 공격 감지
+#  - 리소스 임계값 초과
+# ============================================================
+
+groups:
+  # ---- 웹사이트 가용성 ----
+  - name: website_availability
+    rules:
+      # 사이트 다운 감지 (1분 이상 응답 없음)
+      - alert: WebsiteDown
+        expr: probe_success{job="blackbox_http"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "🚨 웹사이트 다운: {{ $labels.instance }}"
+          description: "{{ $labels.instance }} 사이트가 1분 이상 응답하지 않습니다."
+
+      # HTTP 응답 시간 지연
+      - alert: HighResponseTime
+        expr: probe_duration_seconds{job="blackbox_http"} > 3
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "⚠️ 응답 시간 지연: {{ $labels.instance }}"
+          description: "응답 시간 {{ $value }}초 (임계값: 3초)"
+
+      # SSL 인증서 만료 임박 (30일)
+      - alert: SSLCertExpiringSoon
+        expr: probe_ssl_earliest_cert_expiry - time() < 86400 * 30
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "🔒 SSL 인증서 만료 임박"
+          description: "{{ $labels.instance }} SSL 인증서가 {{ $value | humanizeDuration }}후 만료됩니다."
+
+  # ---- 보안 이벤트 ----
+  - name: security_events
+    rules:
+      # 무차별 대입 공격 감지 (1분 내 로그인 실패 급증)
+      - alert: BruteForceAttack
+        expr: increase(m1nukit_login_failures_1h[5m]) > 20
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "🔐 무차별 대입 공격 감지"
+          description: "5분 내 로그인 실패 {{ $value }}회 감지됨"
+
+      # SQL 인젝션 시도 급증
+      - alert: SQLInjectionAttempts
+        expr: increase(m1nukit_sql_injection_attempts[10m]) > 5
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "💉 SQL 인젝션 공격 감지"
+          description: "10분 내 SQL 인젝션 시도 {{ $value }}회"
+
+      # 차단된 IP 수 급증
+      - alert: TooManyBlockedIPs
+        expr: m1nukit_blocked_ips_active > 50
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "🚫 차단된 IP 급증"
+          description: "현재 차단된 IP: {{ $value }}개"
+
+  # ---- 서버 리소스 ----
+  - name: server_resources
+    rules:
+      # CPU 사용률 높음
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "🖥️ CPU 사용률 높음: {{ $value | printf \"%.1f\" }}%"
+
+      # 메모리 사용률 높음
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 90
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "💾 메모리 부족: {{ $value | printf \"%.1f\" }}%"
+
+      # 디스크 사용률 높음
+      - alert: HighDiskUsage
+        expr: (1 - (node_filesystem_free_bytes{mountpoint="/"} / node_filesystem_size_bytes{mountpoint="/"})) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "💿 디스크 공간 부족: {{ $value | printf \"%.1f\" }}%"
+
+      # MySQL 연결 수 높음
+      - alert: HighMySQLConnections
+        expr: mysql_global_status_threads_connected > 100
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "🗄️ MySQL 연결 수 높음: {{ $value }}"
