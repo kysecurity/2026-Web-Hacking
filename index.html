@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>영화 리뷰 게시판</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #f8f9fa; }
+        .form-container { background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); margin-bottom: 40px; }
+        .review-card { border: none; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .nav-bar { background: white; padding: 15px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); margin-bottom: 30px; }
+        .toast-container { z-index: 2000; }
+    </style>
+</head>
+<body>
+
+<nav class="nav-bar d-flex justify-content-between align-items-center">
+    <h4 class="m-0 fw-bold">🎬 Movie DB</h4>
+    <button class="btn btn-outline-danger btn-sm" onclick="logout()">로그아웃</button>
+</nav>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8 form-container">
+            <h5 id="formTitle" class="mb-3 fw-bold text-primary">새 리뷰 작성</h5>
+            <form id="reviewForm">
+                <input type="hidden" id="editReviewId">
+                <div class="mb-3">
+                    <label class="form-label text-muted">영화 제목</label>
+                    <input type="text" class="form-control" id="movie_title" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label text-muted">리뷰 내용</label>
+                    <textarea class="form-control" id="content" rows="3" required></textarea>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label text-muted">평점</label>
+                    <select class="form-select" id="rating" required>
+                        <option value="5">⭐⭐⭐⭐⭐</option><option value="4">⭐⭐⭐⭐</option>
+                        <option value="3">⭐⭐⭐</option><option value="2">⭐⭐</option><option value="1">⭐</option>
+                    </select>
+                </div>
+                <button type="submit" id="submitBtn" class="btn btn-primary w-100 fw-bold">리뷰 등록하기</button>
+                <button type="button" id="cancelEditBtn" class="btn btn-secondary w-100 mt-2 d-none" onclick="resetForm()">수정 취소</button>
+            </form>
+        </div>
+    </div>
+    <div class="row justify-content-center">
+        <div class="col-md-8" id="reviewList"></div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">리뷰 삭제</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">정말로 이 리뷰를 삭제하시겠습니까?</div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn">삭제하기</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    <div id="liveToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="toast-header bg-primary text-white">
+            <strong class="me-auto">알림</strong>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+        </div>
+        <div class="toast-body" id="toastMessage"></div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    let deleteId = null;
+
+    // 1. 알림창 함수 (1.2초 후 자동 사라짐)
+    function showMsg(msg) {
+        document.getElementById('toastMessage').innerText = msg;
+        const toastEl = document.getElementById('liveToast');
+        const toast = new bootstrap.Toast(toastEl, { delay: 1200 });
+        toast.show();
+    }
+
+    // 2. 로그아웃 (0.8초 후 이동)
+    function logout() {
+        localStorage.removeItem("access_token");
+        showMsg("로그아웃 합니다...");
+        setTimeout(() => { window.location.href = "/login"; }, 800);
+    }
+
+    // 3. 리뷰 데이터 로드
+    async function loadReviews() {
+        try {
+            const response = await fetch('/api/reviews');
+            if (response.ok) {
+                const reviews = await response.json();
+                displayReviews(reviews);
+            }
+        } catch (e) { console.error(e); }
+    }
+
+    // 4. 화면에 리뷰 그리기
+    function displayReviews(reviews) {
+        const list = document.getElementById("reviewList");
+        list.innerHTML = "";
+        [...reviews].reverse().forEach(r => {
+            const badge = r.ai_sentiment_result === '긍정' ? 'bg-success' : 'bg-danger';
+            list.innerHTML += `
+                <div class="card review-card shadow-sm">
+                    <div class="card-body">
+                        <span class="badge ${badge} float-end">${r.ai_sentiment_result}</span>
+                        <h5 class="fw-bold">${r.movie_title}</h5>
+                        <div class="text-warning mb-2">${'⭐'.repeat(r.rating)}</div>
+                        <p>${r.content}</p>
+                        <div class="d-flex justify-content-end gap-2">
+                            <button class="btn btn-sm btn-outline-primary" onclick="editReview(${r.id}, '${r.movie_title.replace(/'/g, "\\'")}', '${r.content.replace(/'/g, "\\'")}', ${r.rating})">수정</button>
+                            <button class="btn btn-sm btn-outline-danger" onclick="openDeleteModal(${r.id})">삭제</button>
+                        </div>
+                    </div>
+                </div>`;
+        });
+    }
+
+    // 5. 삭제 모달 열기
+    function openDeleteModal(id) {
+        deleteId = id;
+        const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+        modal.show();
+    }
+
+    // 6. 실제 삭제 실행
+    document.getElementById('confirmDeleteBtn').onclick = async function() {
+        const res = await fetch(`/api/reviews/${deleteId}`, {
+            method: 'DELETE',
+            headers: { 'Authorization': `Bearer ${localStorage.getItem("access_token")}` }
+        });
+        const modal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+        modal.hide();
+        if (res.ok) { showMsg("삭제되었습니다."); loadReviews(); }
+        else { showMsg("권한이 없습니다."); }
+    };
+
+    // 7. 수정 모드 전환
+    function editReview(id, title, content, rating) {
+        document.getElementById('formTitle').innerText = "리뷰 수정하기";
+        document.getElementById('editReviewId').value = id;
+        document.getElementById('movie_title').value = title;
+        document.getElementById('content').value = content;
+        document.getElementById('rating').value = rating;
+        document.getElementById('submitBtn').innerText = "수정 완료";
+        document.getElementById('cancelEditBtn').classList.remove('d-none');
+        window.scrollTo(0, 0);
+    }
+
+    // 8. 폼 초기화
+    function resetForm() {
+        document.getElementById('reviewForm').reset();
+        document.getElementById('editReviewId').value = "";
+        document.getElementById('formTitle').innerText = "새 리뷰 작성";
+        document.getElementById('submitBtn').innerText = "리뷰 등록하기";
+        document.getElementById('cancelEditBtn').classList.add('d-none');
+    }
+
+    // 9. 등록/수정 폼 제출
+    document.getElementById("reviewForm").onsubmit = async function(e) {
+        e.preventDefault();
+        const id = document.getElementById('editReviewId').value;
+        const method = id ? 'PUT' : 'POST';
+        const url = id ? `/api/reviews/${id}` : '/api/reviews';
+        const res = await fetch(url, {
+            method: method,
+            headers: { 
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem("access_token")}` 
+            },
+            body: JSON.stringify({
+                movie_title: document.getElementById("movie_title").value,
+                content: document.getElementById("content").value,
+                rating: parseFloat(document.getElementById("rating").value)
+            })
+        });
+        if (res.ok) { showMsg(id ? "수정되었습니다!" : "등록되었습니다!"); resetForm(); loadReviews(); }
+        else { showMsg("오류가 발생했습니다."); }
+    };
+
+    // 초기 실행
+    window.onload = loadReviews;
+</script>
+</body>
+</html>
