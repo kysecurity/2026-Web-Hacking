@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>계정 찾기 | My Closet</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        .tabs {
+            display: flex;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #eee;
+        }
+        .tab {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: #888;
+            transition: all 0.3s ease;
+        }
+        .tab.active {
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--primary-color);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        .result-box {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            text-align: center;
+            display: none;
+        }
+        .result-box p {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+        .result-box strong {
+            color: var(--primary-color);
+            font-size: 1.3rem;
+            display: block;
+            margin-top: 0.5rem;
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+<body class="auth-body">
+    <div class="auth-container" style="max-width: 450px;">
+        <a href="index.html" class="logo" style="margin-bottom: 2rem; display: block;">MyCloset</a>
+        <h2 style="margin-bottom: 1.5rem;">계정 찾기</h2>
+        
+        <div class="tabs">
+            <div class="tab active" data-target="find-id">아이디 찾기</div>
+            <div class="tab" data-target="find-pw">비밀번호 찾기</div>
+        </div>
+
+        <!-- 아이디 찾기 폼 -->
+        <div id="find-id" class="tab-content active">
+            <form id="findIdForm">
+                <div class="input-group">
+                    <label>이름</label>
+                    <input type="text" id="findIdName" placeholder="가입 시 등록한 이름" required>
+                </div>
+                <div class="input-group">
+                    <label>이메일</label>
+                    <input type="email" id="findIdEmail" placeholder="가입 시 등록한 이메일" required>
+                </div>
+                <div id="findIdError" class="auth-error"></div>
+                <button type="submit" class="btn-primary full-width">아이디 찾기</button>
+            </form>
+            <div id="findIdResult" class="result-box">
+                <p>회원님의 아이디는</p>
+                <strong id="foundId"></strong>
+                <p style="margin-top: 1rem; font-size: 0.9rem;">입니다.</p>
+                <a href="login.html" class="btn-primary full-width" style="margin-top: 1.5rem; display: block; text-align: center; text-decoration: none;">로그인하러 가기</a>
+            </div>
+        </div>
+
+        <!-- 비밀번호 찾기 폼 -->
+        <div id="find-pw" class="tab-content">
+            <form id="findPwForm">
+                <div class="input-group">
+                    <label>아이디</label>
+                    <input type="text" id="findPwUsername" placeholder="아이디" required>
+                </div>
+                <div class="input-group">
+                    <label>이름</label>
+                    <input type="text" id="findPwName" placeholder="가입 시 등록한 이름" required>
+                </div>
+                <div class="input-group">
+                    <label>이메일</label>
+                    <input type="email" id="findPwEmail" placeholder="가입 시 등록한 이메일" required>
+                </div>
+                <div id="findPwError" class="auth-error"></div>
+                <button type="submit" class="btn-primary full-width">임시 비밀번호 발급</button>
+            </form>
+            <div id="findPwResult" class="result-box">
+                <p>임시 비밀번호가 발급되었습니다.</p>
+                <strong id="tempPassword"></strong>
+                <p style="margin-top: 1rem; font-size: 0.9rem; color: #e74c3c;">로그인 후 반드시 비밀번호를 변경해주세요.</p>
+                <a href="login.html" class="btn-primary full-width" style="margin-top: 1.5rem; display: block; text-align: center; text-decoration: none;">로그인하러 가기</a>
+            </div>
+        </div>
+
+        <div class="auth-switch" style="margin-top: 2rem;">
+            <p>비밀번호를 기억하시나요? <a href="login.html" style="font-weight: 900;">로그인하기</a></p>
+        </div>
+    </div>
+    
+    <script src="js/config.js"></script>
+    <script src="js/find-account.js"></script>
+</body>
+</html>
