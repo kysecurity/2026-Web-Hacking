@@ -1,0 +1,23 @@
+[
+  {
+    "id": 3,
+    "username": "user1",
+    "email": "user@mycloset.com",
+    "name": "홍길동",
+    "is_admin": 0
+  },
+  {
+    "id": 4,
+    "username": "admin",
+    "email": "admin@mycloset.com",
+    "name": "관리자",
+    "is_admin": 1
+  },
+  {
+    "id": 5,
+    "username": "user123",
+    "email": "user123@mycloset.com",
+    "name": "유저유저유저",
+    "is_admin": 0
+  }
+]

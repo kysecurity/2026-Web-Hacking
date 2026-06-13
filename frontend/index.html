@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Closet | 프리미엄 패션 스토어</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Noto+Sans+KR:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <div class="container header-grid">
+            <a href="index.html" class="logo">MyCloset</a>
+            
+            <div class="search-bar-container">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="searchInput" placeholder="상품, 브랜드 및 유저 검색">
+            </div>
+
+            <div class="user-actions">
+                <a href="index.html">홈</a>
+                <a href="board.html">게시판</a>
+                <a href="#" id="marketLink">마켓</a>
+                <a href="#" id="sellLink">판매</a>
+                <a href="inquiry.html" id="inquiryLink">1:1 문의</a>
+                <a href="admin.html" id="adminBtn" style="display: none;">어드민</a>
+                <div id="userMenu" style="display: inline-flex; align-items: center; gap: 20px;">
+                    <a href="login.html">로그인</a>
+                    <a href="signup.html">회원가입</a>
+                </div>
+                <button id="cartBtn" onclick="window.openCart(event)" class="cart-icon-btn" style="background: none; border: none; padding: 0; cursor: pointer; display: flex; align-items: center; gap: 5px;">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+                    <span id="cartCount" class="cart-count">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <nav class="category-nav">
+        <div class="container">
+            <ul class="category-list">
+                <li class="active"><a href="#" data-category="all">전체</a></li>
+                <li><a href="#" data-category="Tops">상의</a></li>
+                <li><a href="#" data-category="Outerwear">아우터</a></li>
+                <li><a href="#" data-category="Pants">하의</a></li>
+                <li><a href="#" data-category="Shoes">신발</a></li>
+                <li><a href="#" data-category="Bags">가방</a></li>
+                <li><a href="#" data-category="Accessories">악세서리</a></li>
+                <li><a href="#" data-category="Hats">모자</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="section-title" id="new" style="margin-top: 4rem;">
+            <h2>NEW ARRIVALS</h2>
+        </div>
+        
+        <div id="productGrid" class="product-grid">
+            <!-- Products will be loaded here -->
+        </div>
+    </main>
+
+    <div id="cartSidebar" class="cart-sidebar">
+        <div class="cart-header">
+            <h3>SHOPPING BAG</h3>
+            <button id="closeCart" onclick="window.closeCartUI(event)" class="close-cart">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+            </button>
+        </div>
+        <div id="cartItems" class="cart-items">
+            <!-- Cart items will be loaded here -->
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">
+                <span>합계</span>
+                <span id="cartTotal">₩0</span>
+            </div>
+            <button id="checkoutBtn" class="btn-primary full-width">결제하기</button>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/cart.js?v=11"></script>
+    <script src="js/app.js?v=11"></script>
+</body>
+</html>
