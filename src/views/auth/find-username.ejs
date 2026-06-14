@@ -1,0 +1,81 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+  .auth-card { max-width:420px; margin:2rem auto; }
+  .auth-card h1 { font-size:1.35rem; font-weight:700; margin-bottom:1.5rem; }
+  .auth-links  { margin-top:1.2rem; font-size:.85rem; display:flex; gap:1rem; flex-wrap:wrap; }
+  .result-box {
+    background:rgba(88,166,255,.08); border:1px solid rgba(88,166,255,.3);
+    border-radius:8px; padding:1rem 1.25rem; margin-top:1rem;
+  }
+  .result-box .rb-label { font-size:.78rem; color:var(--muted); margin-bottom:.3rem; }
+  .result-box .rb-value { font-size:1.15rem; font-weight:700; letter-spacing:.06em; }
+  .notice-box {
+    background:rgba(139,148,158,.07); border:1px solid var(--border);
+    border-radius:8px; padding:.85rem 1.1rem; font-size:.85rem; color:var(--muted); margin-top:1rem;
+  }
+</style>
+
+<div class="auth-card">
+  <div class="card">
+    <h1>&#128269; 아이디 찾기</h1>
+
+    <% if (error) { %>
+      <div class="alert alert-danger"><%= error %></div>
+    <% } %>
+
+    <% if (result !== null) { %>
+      <% if (result.found) { %>
+        <div class="result-box">
+          <div class="rb-label">가입된 아이디</div>
+          <div class="rb-value"><%= result.masked %></div>
+        </div>
+        <div class="notice-box">
+          보안을 위해 아이디 일부가 마스킹됩니다.<br>
+          비밀번호를 잊으셨다면 <a href="/auth/recovery">복구코드로 비밀번호 재설정</a>을 이용해주세요.
+        </div>
+      <% } else { %>
+        <div class="alert alert-danger">
+          입력하신 전화번호로 가입된 계정이 없습니다.
+        </div>
+      <% } %>
+      <div class="auth-links">
+        <a href="/auth/find-username">다시 찾기</a>
+        <a href="/auth/login">로그인</a>
+        <a href="/auth/recovery">비밀번호 재설정</a>
+      </div>
+    <% } else { %>
+      <p class="text-muted" style="font-size:.875rem;margin-bottom:1.25rem;">
+        가입 시 등록한 전화번호로 아이디를 확인할 수 있습니다.
+      </p>
+      <form method="POST" action="/auth/find-username">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+        <div class="form-group">
+          <label for="phone_number">전화번호</label>
+          <input
+            id="phone_number" name="phone_number" type="tel"
+            class="form-control" required
+            placeholder="010-1234-5678"
+            autocomplete="tel"
+          >
+        </div>
+
+        <button type="submit" class="btn-primary btn-primary-full">아이디 확인</button>
+      </form>
+
+      <div class="notice-box" style="margin-top:1rem;">
+        전화번호를 등록하지 않은 경우 아이디를 자동으로 찾을 수 없습니다.<br>
+        운영진 Discord로 문의해 주세요.
+      </div>
+
+      <div class="auth-links">
+        <a href="/auth/login">로그인</a>
+        <a href="/auth/recovery">복구코드로 비밀번호 재설정</a>
+        <a href="/auth/register">회원가입</a>
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

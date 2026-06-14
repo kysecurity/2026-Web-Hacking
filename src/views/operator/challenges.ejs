@@ -1,0 +1,216 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+  .page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; }
+  .page-header h1 { font-size:1.5rem; font-weight:700; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  th { color:var(--muted); font-weight:600; text-align:left; padding:.6rem .8rem; border-bottom:1px solid var(--border); font-size:.78rem; text-transform:uppercase; }
+  td { padding:.7rem .8rem; border-bottom:1px solid rgba(48,54,61,.5); vertical-align:middle; }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:rgba(255,255,255,.02); }
+  .cat-tag { display:inline-block; padding:.15rem .5rem; border-radius:4px; font-size:.75rem; background:rgba(88,166,255,.15); color:var(--accent); }
+  .vis-badge { display:inline-block; padding:.15rem .55rem; border-radius:4px; font-size:.75rem; font-weight:600; }
+  .vis-badge.on  { background:rgba(63,185,80,.15);  color:var(--success); }
+  .vis-badge.off { background:rgba(139,148,158,.12); color:var(--muted); }
+  .action-cell { white-space:nowrap; display:flex; gap:.4rem; align-items:center; }
+  .btn-sm-edit {
+    display:inline-block; padding:.25rem .7rem; border-radius:4px; font-size:.8rem;
+    font-weight:600; text-decoration:none; background:var(--surface);
+    color:var(--text); border:1px solid var(--border);
+  }
+  .btn-sm-edit:hover { border-color:var(--accent); color:var(--accent); }
+  .btn-sm-del {
+    display:inline-block; padding:.25rem .7rem; border-radius:4px; font-size:.8rem;
+    font-weight:600; text-decoration:none; background:none;
+    color:var(--danger); border:1px solid var(--danger); cursor:pointer;
+  }
+  .btn-sm-del:hover { background:rgba(248,81,73,.08); }
+  .btn-add {
+    display:inline-block; background:var(--accent); color:#0d1117;
+    padding:.4rem 1.1rem; border-radius:6px; font-weight:600; font-size:.9rem;
+    text-decoration:none;
+  }
+  .empty-hint { color:var(--muted); text-align:center; padding:3rem 0; }
+
+  /* ── 삭제 확인 모달 ─────────────────────────────────────── */
+  .del-overlay {
+    display: none;
+    position: fixed; inset: 0; z-index: 999;
+    background: rgba(0,0,0,.65);
+    backdrop-filter: blur(3px);
+    align-items: center; justify-content: center;
+  }
+  .del-overlay.open { display: flex; }
+
+  .del-modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-xl);
+    padding: 2rem 1.75rem;
+    width: 100%; max-width: 440px;
+    box-shadow: var(--shadow-md);
+    animation: fadeInUp .18s ease both;
+  }
+  .del-modal-icon {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: rgba(var(--danger-rgb, 229,83,75), .12);
+    border: 1px solid rgba(var(--danger-rgb, 229,83,75), .3);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; margin-bottom: 1rem;
+  }
+  .del-modal h3 {
+    font-size: 1rem; font-weight: 700; margin-bottom: .5rem; color: var(--text);
+  }
+  .del-modal-desc {
+    font-size: .855rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.1rem;
+  }
+  .del-modal-target {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: .82rem;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: .2rem .6rem;
+    color: var(--text);
+    word-break: break-all;
+    margin-bottom: 1.1rem;
+  }
+  .del-modal label {
+    display: block; font-size: .8rem; color: var(--muted);
+    margin-bottom: .45rem;
+  }
+  .del-modal label strong { color: var(--text); }
+  .del-modal-input {
+    width: 100%; padding: .55rem .75rem;
+    background: var(--surface2); border: 1px solid var(--border2);
+    border-radius: var(--radius); color: var(--text);
+    font-size: .875rem; font-family: var(--font-mono);
+    outline: none; box-sizing: border-box;
+    transition: border-color var(--trans);
+  }
+  .del-modal-input:focus { border-color: var(--danger); }
+  .del-modal-input.match  { border-color: var(--danger); }
+  .del-modal-actions {
+    display: flex; gap: .65rem; margin-top: 1.25rem; justify-content: flex-end;
+  }
+  .btn-cancel-modal {
+    padding: .5rem 1.1rem; border-radius: var(--radius);
+    border: 1px solid var(--border2); background: transparent;
+    color: var(--text2); font-size: .875rem; cursor: pointer;
+    transition: border-color var(--trans);
+  }
+  .btn-cancel-modal:hover { border-color: var(--text2); }
+  .btn-confirm-del {
+    padding: .5rem 1.25rem; border-radius: var(--radius);
+    background: var(--danger); color: #fff; border: none;
+    font-size: .875rem; font-weight: 600; cursor: pointer;
+    opacity: .35; transition: opacity var(--trans);
+    pointer-events: none;
+  }
+  .btn-confirm-del.enabled {
+    opacity: 1; pointer-events: auto;
+  }
+  .btn-confirm-del.enabled:hover { opacity: .88; }
+</style>
+
+<div class="page-header">
+  <h1>문제 관리</h1>
+  <a href="/operator/challenges/new" class="btn-add">+ 문제 추가</a>
+</div>
+
+<% if (challenges.length === 0) { %>
+  <div class="empty-hint">등록된 문제가 없습니다.</div>
+<% } else { %>
+  <div class="card" style="padding:0; overflow:hidden;">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:3rem;">#</th>
+          <th>제목</th>
+          <th>카테고리</th>
+          <th>점수</th>
+          <th>공개</th>
+          <th>풀이</th>
+          <th>출제자</th>
+          <th>등록일</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% challenges.forEach(c => { %>
+        <tr>
+          <td class="text-muted"><%= c.id %></td>
+          <td style="font-weight:500; max-width:260px;">
+            <a href="/challenges/<%= c.id %>" style="color:var(--text);text-decoration:none;">
+              <%= c.title %>
+            </a>
+          </td>
+          <td><span class="cat-tag"><%= c.category %></span></td>
+          <td style="color:var(--accent); font-weight:600;"><%= c.points %></td>
+          <td>
+            <span class="vis-badge <%= c.is_visible ? 'on' : 'off' %>">
+              <%= c.is_visible ? '공개' : '비공개' %>
+            </span>
+          </td>
+          <td class="text-muted"><%= c.solve_count %></td>
+          <td class="text-muted" style="font-size:.82rem;"><%= c.author_name %></td>
+          <td class="text-muted" style="font-size:.78rem;white-space:nowrap;">
+            <%= new Date(c.created_at).toLocaleDateString('ko-KR') %>
+          </td>
+          <td>
+            <div class="action-cell">
+              <% if (c.canEdit) { %>
+                <a href="/operator/challenges/<%= c.id %>/edit" class="btn-sm-edit">수정</a>
+                <%# 삭제 버튼 — 모달 트리거 %>
+                <button type="button" class="btn-sm-del"
+                        data-title="<%= c.title.replace(/"/g, '&quot;') %>"
+                        data-action="/operator/challenges/<%= c.id %>/delete"
+                        data-csrf="<%= csrfToken %>">삭제</button>
+              <% } else { %>
+                <span style="color:var(--muted);font-size:.78rem;">수정 불가</span>
+              <% } %>
+            </div>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<%# ── 삭제 확인 모달 ──────────────────────────────────────── %>
+<div class="del-overlay" id="delOverlay" role="dialog" aria-modal="true" aria-labelledby="delModalTitle">
+  <div class="del-modal">
+    <div class="del-modal-icon">🗑️</div>
+    <h3 id="delModalTitle">문제 삭제 확인</h3>
+    <p class="del-modal-desc">
+      이 작업은 <strong style="color:var(--danger)">되돌릴 수 없습니다.</strong><br>
+      문제와 연결된 모든 제출 기록, 파일이 영구 삭제됩니다.
+    </p>
+
+    <div class="del-modal-target" id="delModalTarget"></div>
+
+    <label for="delConfirmInput">
+      계속하려면 아래에 문제 제목을 정확히 입력하세요:<br>
+      <strong id="delModalHint"></strong>
+    </label>
+    <input type="text" class="del-modal-input" id="delConfirmInput"
+           autocomplete="off" spellcheck="false"
+           placeholder="문제 제목 입력..." />
+
+    <div class="del-modal-actions">
+      <button type="button" class="btn-cancel-modal" id="delCancelBtn">취소</button>
+      <button type="button" class="btn-confirm-del" id="delConfirmBtn">삭제</button>
+    </div>
+  </div>
+</div>
+
+<%# 숨겨진 실제 삭제 폼 %>
+<form id="delForm" method="POST" style="display:none;">
+  <input type="hidden" name="_csrf" id="delCsrfInput" />
+</form>
+
+<script src="/public/js/challenge-delete.js"></script>
+
+<%- include('../partials/footer') %>

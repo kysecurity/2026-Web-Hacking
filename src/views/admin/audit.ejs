@@ -1,0 +1,180 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+  .page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; flex-wrap:wrap; gap:.8rem; }
+  .page-header h1 { font-size:1.5rem; font-weight:700; }
+  .admin-badge { background:rgba(248,81,73,.15); border:1px solid var(--danger); color:var(--danger); padding:.2rem .7rem; border-radius:6px; font-size:.8rem; font-weight:700; }
+
+  /* 탭 */
+  .admin-tabs { display:flex; gap:0; margin-bottom:1.5rem; border-bottom:1px solid var(--border); }
+  .admin-tab {
+    padding:.55rem 1.2rem; font-size:.88rem; text-decoration:none; color:var(--muted);
+    border-bottom:2px solid transparent; margin-bottom:-1px;
+  }
+  .admin-tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+  .admin-tab:hover:not(.active) { color:var(--text); }
+
+  /* 필터 */
+  .filter-bar { display:flex; gap:.6rem; flex-wrap:wrap; margin-bottom:1.1rem; align-items:center; }
+  .filter-bar select {
+    background:var(--bg); border:1px solid var(--border); border-radius:6px;
+    color:var(--text); padding:.4rem .7rem; font-size:.875rem; outline:none;
+  }
+  .filter-bar select:focus { border-color:var(--accent); }
+  .btn-search {
+    background:var(--accent); color:#0d1117; border:none; padding:.4rem 1rem;
+    border-radius:6px; font-weight:600; font-size:.875rem; cursor:pointer;
+  }
+  .btn-search:hover { opacity:.85; }
+  .count-label { color:var(--muted); font-size:.82rem; margin-left:auto; }
+
+  /* 테이블 */
+  table { width:100%; border-collapse:collapse; font-size:.83rem; }
+  th { color:var(--muted); font-weight:600; text-align:left; padding:.55rem .75rem; border-bottom:1px solid var(--border); font-size:.73rem; text-transform:uppercase; white-space:nowrap; }
+  td { padding:.6rem .75rem; border-bottom:1px solid rgba(48,54,61,.45); vertical-align:top; word-break:break-all; }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:rgba(255,255,255,.02); }
+
+  /* 민감 이벤트 강조 */
+  tr.sensitive td:first-child::before {
+    content:'⚠';
+    color:var(--danger);
+    margin-right:.3rem;
+  }
+  tr.sensitive { background:rgba(248,81,73,.04); }
+
+  /* 이벤트 타입 뱃지 */
+  .ev-badge {
+    display:inline-block; padding:.15rem .45rem; border-radius:4px;
+    font-size:.72rem; font-weight:700; white-space:nowrap;
+    background:rgba(88,166,255,.12); color:var(--accent);
+  }
+  .ev-badge.sensitive { background:rgba(248,81,73,.15); color:var(--danger); }
+
+  /* detail JSON */
+  .detail-text { color:var(--muted); font-size:.78rem; max-width:240px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; cursor:pointer; }
+  .detail-text:hover { white-space:normal; }
+
+  /* 페이지네이션 */
+  .pagination { display:flex; gap:.4rem; justify-content:center; margin-top:1.2rem; flex-wrap:wrap; }
+  .page-btn {
+    padding:.3rem .7rem; border-radius:5px; font-size:.83rem; text-decoration:none;
+    background:var(--surface); border:1px solid var(--border); color:var(--text);
+  }
+  .page-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .page-btn.active { background:var(--accent); color:#0d1117; border-color:var(--accent); }
+  .page-btn.disabled { opacity:.4; pointer-events:none; }
+
+  .empty-hint { text-align:center; color:var(--muted); padding:3rem 0; }
+</style>
+
+<div class="page-header">
+  <h1>감사 로그</h1>
+  <span class="admin-badge">ADMIN</span>
+</div>
+
+<!-- 관리자 탭 -->
+<div class="admin-tabs">
+  <a href="/admin/users"    class="admin-tab">사용자 관리</a>
+  <a href="/admin/audit"    class="admin-tab active">감사 로그</a>
+  <a href="/admin/settings" class="admin-tab">CTF 설정</a>
+</div>
+
+<!-- 필터 -->
+<form method="GET" action="/admin/audit" class="filter-bar">
+  <select name="event">
+    <option value="">전체 이벤트</option>
+    <% eventTypes.forEach(et => { %>
+      <option value="<%= et %>" <%= selectedEvent === et ? 'selected' : '' %>><%= et %></option>
+    <% }) %>
+  </select>
+  <button type="submit" class="btn-search">필터</button>
+  <% if (selectedEvent) { %>
+    <a href="/admin/audit" style="font-size:.82rem;color:var(--muted);">초기화</a>
+  <% } %>
+  <span class="count-label">총 <%= totalCount.toLocaleString() %>건 / <%= totalPages %>페이지</span>
+</form>
+
+<% if (logs.length === 0) { %>
+  <div class="empty-hint">로그가 없습니다.</div>
+<% } else { %>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:3.5rem;">ID</th>
+          <th>이벤트</th>
+          <th>사용자</th>
+          <th>IP</th>
+          <th>대상</th>
+          <th>상세</th>
+          <th style="white-space:nowrap;">발생 시각</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% logs.forEach(l => { %>
+        <tr class="<%= l.isSensitive ? 'sensitive' : '' %>">
+          <td class="text-muted" style="font-size:.75rem;"><%= l.id %></td>
+          <td>
+            <span class="ev-badge <%= l.isSensitive ? 'sensitive' : '' %>"><%= l.event_type %></span>
+          </td>
+          <td style="white-space:nowrap;">
+            <% if (l.username) { %>
+              <span style="font-weight:500;"><%= l.username %></span>
+              <span style="color:var(--muted);font-size:.75rem;"> #<%= l.user_id %></span>
+            <% } else { %>
+              <span class="text-muted">-</span>
+            <% } %>
+          </td>
+          <td class="text-muted" style="font-size:.78rem;white-space:nowrap;"><%= l.ip_address || '-' %></td>
+          <td class="text-muted" style="font-size:.78rem;white-space:nowrap;">
+            <% if (l.target_type) { %>
+              <%= l.target_type %><% if (l.target_id) { %> #<%= l.target_id %><% } %>
+            <% } else { %>
+              -
+            <% } %>
+          </td>
+          <td>
+            <% if (l.detail && Object.keys(l.detail).length > 0) { %>
+              <span class="detail-text" title="<%= JSON.stringify(l.detail) %>">
+                <%= JSON.stringify(l.detail) %>
+              </span>
+            <% } else { %>
+              <span class="text-muted">-</span>
+            <% } %>
+          </td>
+          <td style="white-space:nowrap;font-size:.78rem;color:var(--muted);">
+            <%= new Date(l.created_at).toLocaleString('ko-KR', { hour12: false }) %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 페이지네이션 -->
+  <% if (totalPages > 1) { %>
+  <nav class="pagination">
+    <a href="/admin/audit?event=<%= encodeURIComponent(selectedEvent) %>&page=1"
+       class="page-btn <%= page === 1 ? 'disabled' : '' %>">«</a>
+    <a href="/admin/audit?event=<%= encodeURIComponent(selectedEvent) %>&page=<%= Math.max(1, page - 1) %>"
+       class="page-btn <%= page === 1 ? 'disabled' : '' %>">‹</a>
+
+    <%
+      const startP = Math.max(1, page - 3);
+      const endP   = Math.min(totalPages, page + 3);
+      for (let p = startP; p <= endP; p++) {
+    %>
+      <a href="/admin/audit?event=<%= encodeURIComponent(selectedEvent) %>&page=<%= p %>"
+         class="page-btn <%= p === page ? 'active' : '' %>"><%= p %></a>
+    <% } %>
+
+    <a href="/admin/audit?event=<%= encodeURIComponent(selectedEvent) %>&page=<%= Math.min(totalPages, page + 1) %>"
+       class="page-btn <%= page === totalPages ? 'disabled' : '' %>">›</a>
+    <a href="/admin/audit?event=<%= encodeURIComponent(selectedEvent) %>&page=<%= totalPages %>"
+       class="page-btn <%= page === totalPages ? 'disabled' : '' %>">»</a>
+  </nav>
+  <% } %>
+<% } %>
+
+<%- include('../partials/footer') %>

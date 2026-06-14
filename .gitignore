@@ -1,0 +1,64 @@
+# ============================================================
+# 건양대학교 CTF 플랫폼 — .gitignore
+# ============================================================
+
+# ── 환경 변수 / 시크릿 (절대 커밋 금지) ─────────────────────
+.env
+.env.*
+!.env.example
+# (.env.docker 포함 — 실제 DB/세션/토큰 비밀값이 들어 있음)
+
+# ── TLS 인증서 / 개인키 ─────────────────────────────────────
+certs/
+*.key
+*.crt
+*.csr
+*.pem
+deploy/tls/*.key
+deploy/tls/*.crt
+deploy/tls/*.csr
+deploy/tls/*.srl
+deploy/tls/*.cnf
+
+# ── 운영 배포 자료 (비밀번호·백업 스크립트·시크릿 문서 포함) ─
+deploy/
+monitoring/*.local.*
+
+# ── Claude Code 로컬 설정 (PGPASSWORD/토큰 포함) ────────────
+.claude/
+
+# ── DB 데이터 / 런타임 산출물 ───────────────────────────────
+data/
+node_modules/
+uploads/
+logs/
+*.log
+
+# ── OS / 에디터 ─────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ── 테스트/임시 파일 ────────────────────────────────────────
+*.exe
+*.bat
+fake_*.zip
+fake_*.png
+oversized*.zip
+notes.exe.pdf
+double_ext.*
+valid_test.*
+malware.*
+shell.php
+evil.*
+
+# ── 개발용 스크립트 ─────────────────────────────────────────
+http_test.js
+logic_check.js
+phase2_check.js
+phase2_http_test.js
+
+# ── PM2 ─────────────────────────────────────────────────────
+.pm2/
+ecosystem.config.js

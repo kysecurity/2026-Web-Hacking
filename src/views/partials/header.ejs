@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title><%= title %> | K-CTF</title>
+
+  <%# 테마 즉시 적용 — FOUC 방지 (body 렌더 전에 실행) %>
+  <script src="/public/js/theme.js"></script>
+
+  <%# 폰트 preconnect %>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+
+  <%# Google Fonts: Space Grotesk + JetBrains Mono %>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <%# Pretendard (한글 최적화) %>
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css" rel="stylesheet" />
+
+  <%# 전역 디자인 시스템 %>
+  <link rel="stylesheet" href="/public/css/style.css" />
+</head>
+<body>
+
+  <nav id="main-nav">
+    <%# ── 브랜드 ─%>
+    <a href="/" class="brand">
+      <img src="/public/images/logo.png" class="brand-icon" alt="건양대학교 스마트보안학과" />
+      <span class="brand-text">K-CTF</span>
+    </a>
+
+    <%# ── 링크 목록 ─%>
+    <div class="nav-links">
+      <a href="/notices">공지사항</a>
+      <a href="/challenges">문제</a>
+      <a href="/scoreboard">스코어보드</a>
+
+      <% if (user) { %>
+        <a href="/submissions">제출기록</a>
+        <a href="/teams">팀</a>
+        <a href="/writeups">Write-up</a>
+        <% if (user.role === 'operator' || user.role === 'admin') { %>
+          <span class="nav-sep"></span>
+          <a href="/operator/challenges" class="nav-operator">문제관리</a>
+        <% } %>
+        <% if (user.role === 'admin') { %>
+          <a href="/admin/users" class="nav-admin">관리자</a>
+        <% } %>
+        <span class="nav-sep"></span>
+
+        <div class="user-chip" aria-label="사용자 정보">
+          <div class="user-avatar" aria-hidden="true"><%= (user.nickname || user.username).charAt(0).toUpperCase() %></div>
+          <span class="user-display">
+            <%= user.nickname || user.username %>
+            <% if (user.role === 'operator') { %><span class="badge badge-operator">OP</span><% } %>
+            <% if (user.role === 'admin') { %><span class="badge badge-admin">ADM</span><% } %>
+          </span>
+          <% if (user.teamName) { %>
+            <span class="team-badge">&#128101; <%= user.teamName %></span>
+          <% } %>
+        </div>
+
+        <a href="/mypage">마이페이지</a>
+        <form action="/auth/logout" method="POST" style="margin:0;">
+          <button type="submit" class="btn-logout">로그아웃</button>
+        </form>
+      <% } else { %>
+        <span class="nav-sep"></span>
+        <a href="/auth/login">로그인</a>
+        <a href="/auth/register">회원가입</a>
+      <% } %>
+
+      <button id="themeToggle" class="theme-toggle" title="테마 전환" aria-label="테마 전환">
+        <span class="icon-dark" aria-hidden="true">🌙</span>
+        <span class="icon-light" aria-hidden="true">☀️</span>
+      </button>
+    </div>
+  </nav>
+
+  <%# ── CTF 상태 배너 ─%>
+  <% const _cs = (typeof ctfState !== 'undefined' ? ctfState : (typeof locals !== 'undefined' && locals.ctfState ? locals.ctfState : null)); %>
+  <% if (_cs && _cs.state === 'pending') { %>
+  <div class="ctf-banner ctf-banner-pending" role="status">
+    ⏳ 대회 준비 중입니다. 곧 시작됩니다.
+  </div>
+  <% } else if (_cs && _cs.state === 'ended') { %>
+  <div class="ctf-banner ctf-banner-ended" role="status">
+    🏁 대회가 종료되었습니다.<% if (_cs.endAt) { %> · <%= new Date(_cs.endAt).toLocaleString('ko-KR') %><% } %>
+  </div>
+  <% } %>
+
+  <main>
+
+  <%# Nav active 상태 + 스크롤 처리 %>
+  <script>
+    (function () {
+      // Active nav link
+      var p = location.pathname;
+      document.querySelectorAll('nav .nav-links a[href]').forEach(function (a) {
+        var h = a.getAttribute('href');
+        if (!h || h === '#') return;
+        if (h === '/' ? p === '/' : p === h || p.startsWith(h + '/') || p.startsWith(h + '?')) {
+          a.classList.add('nav-active');
+        }
+      });
+      // Scroll — darken nav
+      var nav = document.getElementById('main-nav');
+      function onScroll() {
+        nav.classList.toggle('nav-scrolled', window.scrollY > 20);
+      }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>

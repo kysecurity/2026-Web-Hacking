@@ -1,0 +1,13 @@
+=== RSA COMMON MODULUS ATTACK ===
+Two recipients share the same modulus n but have different public exponents.
+The same message was encrypted for both.
+
+n  = 1000000016000000063
+e1 = 17
+e2 = 65537
+c1 = 392797043401928952
+c2 = 144275999254697089
+
+Attack: gcd(e1, e2) = 1, so find a,b such that a*e1 + b*e2 = 1
+Then m = c1^a * c2^b mod n
+Use Extended Euclidean Algorithm!

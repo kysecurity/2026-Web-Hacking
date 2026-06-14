@@ -1,0 +1,130 @@
+<%- include('partials/header', { title, user }) %>
+
+<style>
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 1.4rem 1.6rem; }
+  .stat-card .stat-label { font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .4rem; }
+  .stat-card .stat-value { font-size: 2rem; font-weight: 700; color: var(--accent); line-height: 1; }
+  .section-title { font-size: 1rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: .8rem; }
+  table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  th { color: var(--muted); font-weight: 600; text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--border); font-size: .8rem; text-transform: uppercase; }
+  td { padding: .65rem .8rem; border-bottom: 1px solid rgba(48,54,61,.6); }
+  tr:last-child td { border-bottom: none; }
+  .cat-tag { display: inline-block; padding: .15rem .55rem; border-radius: 4px; font-size: .75rem; background: rgba(88,166,255,.15); color: var(--accent); }
+  .empty-hint { color: var(--muted); font-size: .9rem; padding: 1.5rem 0; text-align: center; }
+</style>
+
+<div style="margin-bottom:2rem;">
+  <h1 style="font-size:1.6rem; font-weight:700; margin-bottom:.3rem;">
+    <% if (isOperator) { %>운영자 대시보드<% } else { %>내 대시보드<% } %>
+  </h1>
+  <p class="text-muted" style="font-size:.9rem;"><%= user.username %>
+    <% if (user.role === 'operator') { %><span class="badge badge-operator">운영진</span><% } %>
+    <% if (user.role === 'admin') { %><span class="badge badge-admin">관리자</span><% } %>
+  </p>
+</div>
+
+<% if (!isOperator) { %>
+  <%/* ── 플레이어 대시보드 ── */%>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">점수</div>
+      <div class="stat-value"><%= playerStats.score.toLocaleString() %></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">순위</div>
+      <div class="stat-value">#<%= playerStats.rank %></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">풀이</div>
+      <div class="stat-value"><%= playerStats.solved %> / <%= playerStats.total %></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">총 제출</div>
+      <div class="stat-value"><%= playerStats.subs %></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">최근 정답</div>
+    <% if (recentSolves.length === 0) { %>
+      <div class="empty-hint">아직 풀이한 문제가 없습니다. <a href="/challenges">문제 풀러 가기 →</a></div>
+    <% } else { %>
+      <table>
+        <thead>
+          <tr><th>문제</th><th>카테고리</th><th>점수</th><th>풀이 시간</th></tr>
+        </thead>
+        <tbody>
+          <% recentSolves.forEach(s => { %>
+          <tr>
+            <td><a href="/challenges" style="color:var(--text);text-decoration:none;"><%= s.title %></a></td>
+            <td><span class="cat-tag"><%= s.category %></span></td>
+            <td style="color:var(--success);">+<%= s.points %></td>
+            <td class="text-muted" style="font-size:.82rem;"><%= new Date(s.submitted_at).toLocaleString('ko-KR') %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+
+<% } else { %>
+  <%/* ── 운영자/관리자 대시보드 ── */%>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">활성 플레이어</div>
+      <div class="stat-value"><%= systemStats.players %></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">공개 문제</div>
+      <div class="stat-value"><%= systemStats.visible_challenges %> / <%= systemStats.total_challenges %></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">총 정답</div>
+      <div class="stat-value"><%= systemStats.total_solves %></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">총 제출</div>
+      <div class="stat-value"><%= systemStats.total_subs %></div>
+    </div>
+  </div>
+
+  <div style="display:flex; gap:1rem; margin-bottom:2rem; flex-wrap:wrap;">
+    <a href="/operator/challenges"
+       style="background:var(--accent);color:#0d1117;padding:.6rem 1.4rem;border-radius:6px;
+              font-weight:600;text-decoration:none;font-size:.9rem;">
+      문제 관리
+    </a>
+    <a href="/notices/new"
+       style="background:var(--surface);color:var(--text);padding:.6rem 1.4rem;border-radius:6px;
+              font-weight:600;text-decoration:none;border:1px solid var(--border);font-size:.9rem;">
+      공지 작성
+    </a>
+  </div>
+
+  <div class="card">
+    <div class="section-title">최근 정답 제출</div>
+    <% if (recentActivity.length === 0) { %>
+      <div class="empty-hint">아직 정답 제출이 없습니다.</div>
+    <% } else { %>
+      <table>
+        <thead>
+          <tr><th>플레이어</th><th>문제</th><th>카테고리</th><th>점수</th><th>시간</th></tr>
+        </thead>
+        <tbody>
+          <% recentActivity.forEach(a => { %>
+          <tr>
+            <td style="color:var(--text);"><%= a.username %></td>
+            <td><%= a.title %></td>
+            <td><span class="cat-tag"><%= a.category %></span></td>
+            <td style="color:var(--success);">+<%= a.points %></td>
+            <td class="text-muted" style="font-size:.82rem;"><%= new Date(a.submitted_at).toLocaleString('ko-KR') %></td>
+          </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>

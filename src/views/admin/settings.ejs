@@ -1,0 +1,294 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+  .page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; flex-wrap:wrap; gap:.8rem; }
+  .page-header h1 { font-size:1.5rem; font-weight:700; }
+  .admin-badge { background:rgba(248,81,73,.15); border:1px solid var(--danger); color:var(--danger); padding:.2rem .7rem; border-radius:6px; font-size:.8rem; font-weight:700; }
+
+  /* 관리자 탭 */
+  .admin-tabs { display:flex; gap:0; margin-bottom:1.5rem; border-bottom:1px solid var(--border); }
+  .admin-tab {
+    padding:.55rem 1.2rem; font-size:.88rem; text-decoration:none; color:var(--muted);
+    border-bottom:2px solid transparent; margin-bottom:-1px;
+  }
+  .admin-tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+  .admin-tab:hover:not(.active) { color:var(--text); }
+
+  /* 상태 배지 */
+  .state-badge {
+    display:inline-flex; align-items:center; gap:.5rem;
+    padding:.4rem 1rem; border-radius:8px; font-size:1rem; font-weight:700;
+  }
+  .state-pending { background:rgba(227,179,65,.15); color:var(--warning); border:1px solid rgba(227,179,65,.4); }
+  .state-running { background:rgba(63,185,80,.15);  color:var(--success); border:1px solid rgba(63,185,80,.4); }
+  .state-ended   { background:rgba(248,81,73,.12);  color:var(--danger);  border:1px solid rgba(248,81,73,.35); }
+
+  .state-dot {
+    width:10px; height:10px; border-radius:50%; display:inline-block;
+  }
+  .dot-pending { background:var(--warning); }
+  .dot-running { background:var(--success); animation:blink 1.2s infinite; }
+  .dot-ended   { background:var(--danger); }
+  @keyframes blink {
+    0%,100% { opacity:1; }
+    50%      { opacity:.3; }
+  }
+
+  /* 제어 카드 */
+  .control-grid {
+    display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap:1.2rem; margin-top:1.5rem;
+  }
+  .control-card {
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+    padding:1.4rem; display:flex; flex-direction:column; gap:.8rem;
+  }
+  .control-card h3 { font-size:1rem; font-weight:700; margin-bottom:.2rem; }
+  .control-card p  { font-size:.85rem; color:var(--muted); line-height:1.5; }
+
+  .btn-start {
+    background:rgba(63,185,80,.15); color:var(--success);
+    border:1px solid rgba(63,185,80,.4); padding:.6rem 1.2rem;
+    border-radius:7px; font-size:.9rem; font-weight:700; cursor:pointer;
+    transition:background .15s;
+  }
+  .btn-start:hover:not(:disabled) { background:rgba(63,185,80,.3); }
+
+  .btn-end {
+    background:rgba(248,81,73,.12); color:var(--danger);
+    border:1px solid rgba(248,81,73,.35); padding:.6rem 1.2rem;
+    border-radius:7px; font-size:.9rem; font-weight:700; cursor:pointer;
+    transition:background .15s;
+  }
+  .btn-end:hover:not(:disabled) { background:rgba(248,81,73,.25); }
+
+  .btn-reset {
+    background:rgba(139,148,158,.1); color:var(--muted);
+    border:1px solid var(--border); padding:.6rem 1.2rem;
+    border-radius:7px; font-size:.9rem; font-weight:600; cursor:pointer;
+    transition:background .15s;
+  }
+  .btn-reset:hover:not(:disabled) { background:rgba(139,148,158,.2); color:var(--text); }
+
+  button:disabled { opacity:.4; cursor:not-allowed; }
+
+  .info-row { display:flex; gap:.4rem; align-items:center; font-size:.83rem; }
+  .info-label { color:var(--muted); min-width:60px; }
+  .info-val   { color:var(--text); font-weight:500; }
+
+  .warn-box {
+    background:rgba(248,81,73,.06); border:1px solid rgba(248,81,73,.2);
+    border-radius:7px; padding:.75rem 1rem; font-size:.83rem; color:var(--danger);
+  }
+</style>
+
+<div class="page-header">
+  <h1>CTF 설정</h1>
+  <span class="admin-badge">ADMIN</span>
+</div>
+
+<!-- 관리자 탭 -->
+<div class="admin-tabs">
+  <a href="/admin/users"    class="admin-tab">사용자 관리</a>
+  <a href="/admin/audit"    class="admin-tab">감사 로그</a>
+  <a href="/admin/settings" class="admin-tab active">CTF 설정</a>
+</div>
+
+<div id="flashMsg" style="display:none;"></div>
+
+<!-- 현재 상태 카드 -->
+<div class="card" style="margin-bottom:1.5rem;">
+  <div style="display:flex;align-items:center;gap:1.5rem;flex-wrap:wrap;">
+    <div>
+      <div style="font-size:.78rem;color:var(--muted);margin-bottom:.4rem;text-transform:uppercase;font-weight:600;">현재 CTF 상태</div>
+      <% if (ctfState.state === 'pending') { %>
+        <span class="state-badge state-pending">
+          <span class="state-dot dot-pending"></span> 대기 중 (PENDING)
+        </span>
+      <% } else if (ctfState.state === 'running') { %>
+        <span class="state-badge state-running">
+          <span class="state-dot dot-running"></span> 진행 중 (RUNNING)
+        </span>
+      <% } else { %>
+        <span class="state-badge state-ended">
+          <span class="state-dot dot-ended"></span> 종료됨 (ENDED)
+        </span>
+      <% } %>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:.3rem;">
+      <% if (ctfState.startAt) { %>
+        <div class="info-row">
+          <span class="info-label">시작:</span>
+          <span class="info-val"><%= new Date(ctfState.startAt).toLocaleString('ko-KR') %></span>
+        </div>
+      <% } %>
+      <% if (ctfState.endAt) { %>
+        <div class="info-row">
+          <span class="info-label">종료:</span>
+          <span class="info-val"><%= new Date(ctfState.endAt).toLocaleString('ko-KR') %></span>
+        </div>
+      <% } %>
+      <% if (!ctfState.startAt && !ctfState.endAt) { %>
+        <span style="font-size:.83rem;color:var(--muted);">시작/종료 시각 미설정</span>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<!-- 제어 버튼 -->
+<div class="control-grid">
+
+  <!-- 시작 -->
+  <div class="control-card">
+    <div>
+      <h3 style="color:var(--success);">▶ CTF 시작</h3>
+      <p>버튼을 누르면 모든 문제가 참가자에게 공개되고 플래그 제출이 활성화됩니다.</p>
+    </div>
+    <% if (ctfState.state === 'running') { %>
+      <div style="font-size:.82rem;color:var(--success);">✓ 이미 진행 중입니다.</div>
+    <% } else { %>
+      <form method="POST" action="/admin/settings/start" data-confirm="CTF를 지금 시작하시겠습니까?&#10;모든 문제가 즉시 공개됩니다.">
+        <input type="hidden" name="_csrf" value="<%= _csrf %>">
+        <button type="submit" class="btn-start"
+                <%= ctfState.state === 'ended' ? 'disabled' : '' %>>
+          CTF 시작
+        </button>
+      </form>
+      <% if (ctfState.state === 'ended') { %>
+        <div class="warn-box">종료된 대회는 다시 시작할 수 없습니다. 초기화 후 시작하세요.</div>
+      <% } %>
+    <% } %>
+  </div>
+
+  <!-- 종료 -->
+  <div class="control-card">
+    <div>
+      <h3 style="color:var(--danger);">■ CTF 종료</h3>
+      <p>플래그 제출이 즉시 차단됩니다. 기존 제출 기록과 점수는 유지됩니다.</p>
+    </div>
+    <% if (ctfState.state === 'ended') { %>
+      <div style="font-size:.82rem;color:var(--danger);">✓ 이미 종료되었습니다.</div>
+    <% } else { %>
+      <form method="POST" action="/admin/settings/end" data-confirm="CTF를 지금 종료하시겠습니까?&#10;플래그 제출이 즉시 차단됩니다.">
+        <input type="hidden" name="_csrf" value="<%= _csrf %>">
+        <button type="submit" class="btn-end"
+                <%= ctfState.state === 'pending' ? 'disabled' : '' %>>
+          CTF 종료
+        </button>
+      </form>
+      <% if (ctfState.state === 'pending') { %>
+        <span style="font-size:.82rem;color:var(--muted);">시작 후 종료할 수 있습니다.</span>
+      <% } %>
+    <% } %>
+  </div>
+
+  <!-- 초기화 -->
+  <div class="control-card">
+    <div>
+      <h3 style="color:var(--muted);">↺ 상태 초기화</h3>
+      <p>대기 상태(PENDING)로 되돌립니다. 문제·제출 기록·점수는 삭제되지 않습니다.</p>
+    </div>
+    <form method="POST" action="/admin/settings/reset" data-confirm="CTF 상태를 대기 중으로 초기화하시겠습니까?&#10;점수나 제출 기록은 변경되지 않습니다.">
+      <input type="hidden" name="_csrf" value="<%= _csrf %>">
+      <button type="submit" class="btn-reset">대기 상태로 초기화</button>
+    </form>
+  </div>
+
+</div>
+
+<!-- ── 데이터 초기화 ──────────────────────────────────────── -->
+<div style="margin-top:2.5rem;padding-top:1.75rem;border-top:1px solid var(--border);">
+  <div style="display:flex;align-items:baseline;gap:.6rem;margin-bottom:.5rem;">
+    <span style="font-size:.95rem;font-weight:700;color:var(--text);">데이터 초기화</span>
+    <span style="font-size:.76rem;color:var(--danger);">주의: 되돌릴 수 없습니다</span>
+  </div>
+  <p style="font-size:.82rem;color:var(--muted);margin-bottom:1.2rem;">
+    실제 서비스 운영 전 데모 데이터 정리에만 사용하세요.
+  </p>
+
+  <div class="control-grid" style="margin-top:0;">
+
+    <!-- 제출기록 삭제 -->
+    <div class="control-card" style="border-color:rgba(248,81,73,.35);">
+      <div>
+        <h3 style="color:var(--danger);">🗑 제출기록 전체 삭제</h3>
+        <p>모든 플래그 제출, 팀 풀이 기록, 점수 이벤트를 삭제합니다.<br>사용자·팀 점수와 문제 풀이 수가 0으로 초기화됩니다.</p>
+      </div>
+      <button class="btn-end" type="button" data-danger="submissions">제출기록 전체 삭제</button>
+    </div>
+
+    <!-- 스코어보드 초기화 -->
+    <div class="control-card" style="border-color:rgba(248,81,73,.35);">
+      <div>
+        <h3 style="color:var(--danger);">📊 스코어보드 초기화</h3>
+        <p>제출 기록은 유지하되 모든 점수와 점수 이벤트만 0으로 초기화합니다.</p>
+      </div>
+      <button class="btn-end" type="button" data-danger="scores">점수 전체 초기화</button>
+    </div>
+
+    <!-- 팀 전체 삭제 -->
+    <div class="control-card" style="border-color:rgba(248,81,73,.35);">
+      <div>
+        <h3 style="color:var(--danger);">👥 팀 전체 삭제</h3>
+        <p>모든 팀, 팀원 관계, 초대코드, 팀 풀이 기록을 삭제합니다.<br>사용자 계정은 유지됩니다.</p>
+      </div>
+      <button class="btn-end" type="button" data-danger="teams">팀 전체 삭제</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── 확인 모달 ────────────────────────────────────────────── -->
+<div id="dangerModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.75);backdrop-filter:blur(4px);align-items:center;justify-content:center;">
+  <div style="background:var(--surface);border:1px solid rgba(248,81,73,.5);border-radius:12px;padding:2rem;max-width:460px;width:90%;box-shadow:0 24px 64px rgba(0,0,0,.55);">
+
+    <div style="display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;">
+      <span style="font-size:1.8rem;line-height:1;">⚠️</span>
+      <div>
+        <div id="modalTitle" style="font-size:1.05rem;font-weight:700;color:var(--danger);"></div>
+        <div style="font-size:.76rem;color:var(--muted);margin-top:.15rem;">이 작업은 되돌릴 수 없습니다</div>
+      </div>
+    </div>
+
+    <div id="modalDesc" style="font-size:.84rem;line-height:1.75;margin-bottom:1.25rem;padding:.8rem 1rem;background:rgba(248,81,73,.07);border:1px solid rgba(248,81,73,.2);border-radius:7px;"></div>
+
+    <div style="margin-bottom:1.25rem;">
+      <label style="font-size:.83rem;color:var(--text);display:block;margin-bottom:.45rem;">
+        확인을 위해 아래에 <strong style="color:var(--danger);font-family:monospace;">삭제합니다</strong> 를 정확히 입력하세요:
+      </label>
+      <input id="dangerConfirmInput" type="text" class="form-control"
+             placeholder="삭제합니다"
+             autocomplete="off" spellcheck="false"
+             style="font-family:'Courier New',monospace;font-size:.95rem;letter-spacing:.03em;" />
+    </div>
+
+    <div id="countdownArea" style="display:none;text-align:center;padding:.55rem;margin-bottom:1rem;background:rgba(248,81,73,.1);border-radius:6px;font-size:.88rem;font-weight:700;color:var(--danger);">
+      <span id="countdownNum">3</span>초 후 버튼이 활성화됩니다...
+    </div>
+
+    <div style="display:flex;gap:.75rem;justify-content:flex-end;">
+      <button type="button" id="dangerCancelBtn" class="btn-reset" style="padding:.55rem 1.2rem;">취소</button>
+      <button type="button" id="dangerConfirmBtn" class="btn-end" disabled
+              style="padding:.55rem 1.4rem;font-weight:700;">
+        삭제 실행
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- 숨겨진 제출 폼 -->
+<form id="formSubmissions" method="POST" action="/admin/settings/purge-submissions" style="display:none;">
+  <input type="hidden" name="_csrf" value="<%= _csrf %>">
+</form>
+<form id="formScores" method="POST" action="/admin/settings/reset-scores" style="display:none;">
+  <input type="hidden" name="_csrf" value="<%= _csrf %>">
+</form>
+<form id="formTeams" method="POST" action="/admin/settings/purge-teams" style="display:none;">
+  <input type="hidden" name="_csrf" value="<%= _csrf %>">
+</form>
+
+<script src="/public/js/admin-settings.js"></script>
+
+<%- include('../partials/footer') %>

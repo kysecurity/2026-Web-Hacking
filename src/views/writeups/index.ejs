@@ -1,0 +1,198 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+  .page-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; flex-wrap:wrap; gap:.75rem; }
+  .page-header h1 { font-size:1.4rem; font-weight:800; }
+  .btn-new {
+    display:inline-flex; align-items:center; gap:.35rem;
+    background:var(--accent); color:#fff;
+    padding:.45rem 1rem; border-radius:8px; font-size:.875rem; font-weight:600;
+    text-decoration:none; white-space:nowrap; transition:opacity .15s;
+  }
+  .btn-new:hover { opacity:.85; color:#fff; }
+
+  /* ── 검색/필터 바 (운영진/관리자 전용) ─────────────────── */
+  .search-bar {
+    display:flex; gap:.5rem; align-items:center;
+    flex-wrap:wrap; margin-bottom:1.2rem;
+  }
+  .search-input {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:8px; color:var(--text);
+    padding:.45rem .85rem; font-size:.875rem; outline:none;
+    transition:border-color .15s, box-shadow .15s;
+    min-width:200px; flex:1; max-width:320px;
+    font-family:inherit;
+  }
+  .search-input:focus {
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(88,166,255,.1);
+  }
+  .search-input::placeholder { color:var(--muted); }
+
+  .filter-select {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:8px; color:var(--text);
+    padding:.43rem .75rem; font-size:.855rem; outline:none;
+    transition:border-color .15s; cursor:pointer;
+    font-family:inherit;
+  }
+  .filter-select:focus { border-color:var(--accent); }
+
+  .result-count {
+    font-size:.8rem; color:var(--muted); margin-left:auto; white-space:nowrap;
+  }
+
+  /* ── Write-up 목록 ──────────────────────────────────────── */
+  .writeup-list { display:flex; flex-direction:column; gap:.55rem; }
+  .writeup-item {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:10px; padding:.85rem 1.2rem;
+    display:flex; align-items:center; gap:.9rem;
+    text-decoration:none; color:var(--text); transition:border-color .15s, transform .1s;
+  }
+  .writeup-item:hover { border-color:var(--accent); transform:translateX(2px); }
+  .writeup-item[data-hidden="true"] { display:none; }
+
+  .wi-main { flex:1; min-width:0; }
+  .wi-title {
+    font-weight:600; font-size:.935rem;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    margin-bottom:.25rem;
+  }
+  .wi-meta {
+    color:var(--muted); font-size:.77rem;
+    display:flex; gap:.7rem; flex-wrap:wrap; align-items:center;
+  }
+  .challenge-badge {
+    display:inline-block; background:rgba(88,166,255,.12);
+    color:var(--accent); padding:.1rem .5rem;
+    border-radius:8px; font-size:.73rem; font-weight:600; white-space:nowrap;
+  }
+  .author-tag {
+    display:inline-flex; align-items:center; gap:.25rem;
+    font-size:.75rem; color:var(--muted);
+  }
+
+  .empty-hint { color:var(--muted); text-align:center; padding:3rem 0; font-size:.9rem; }
+  .no-result { display:none; text-align:center; color:var(--muted); padding:2.5rem 0; font-size:.875rem; }
+  .no-result.visible { display:block; }
+
+  .priv-note {
+    background:rgba(227,179,65,.08); border:1px solid rgba(227,179,65,.25);
+    color:var(--warning); border-radius:8px; padding:.55rem 1rem; font-size:.82rem;
+    margin-bottom:1rem;
+  }
+</style>
+
+<div class="page-header">
+  <h1>📝 Write-up</h1>
+  <a href="/writeups/new" class="btn-new">+ 작성하기</a>
+</div>
+
+<% if (isPrivileged) { %>
+  <div class="priv-note">🔒 운영진/관리자 뷰 — 모든 참가자의 Write-up이 표시됩니다.</div>
+
+  <!-- 검색/필터 바 -->
+  <div class="search-bar">
+    <input type="text" id="wiSearch" class="search-input"
+           placeholder="🔍  제목 · 작성자 · 문제명 검색..." autocomplete="off" />
+
+    <select id="wiChallenge" class="filter-select">
+      <option value="">전체 문제</option>
+      <% const challengeSet = [...new Set(writeups.filter(w => w.challenge_title).map(w => w.challenge_title))].sort(); %>
+      <% challengeSet.forEach(ct => { %>
+        <option value="<%= ct.toLowerCase() %>"><%= ct %></option>
+      <% }) %>
+    </select>
+
+    <select id="wiAuthor" class="filter-select">
+      <option value="">전체 작성자</option>
+      <% const authorSet = [...new Set(writeups.map(w => w.author))].sort(); %>
+      <% authorSet.forEach(a => { %>
+        <option value="<%= a.toLowerCase() %>"><%= a %></option>
+      <% }) %>
+    </select>
+
+    <span class="result-count" id="resultCount"></span>
+  </div>
+<% } %>
+
+<div id="noResult" class="no-result">조건에 맞는 Write-up이 없습니다.</div>
+
+<% if (writeups.length === 0) { %>
+  <div class="empty-hint">
+    <% if (isPrivileged) { %>아직 작성된 Write-up이 없습니다.<% } else { %>
+      아직 작성한 Write-up이 없습니다.<br>
+      <a href="/writeups/new">첫 번째 Write-up을 작성해 보세요</a>
+    <% } %>
+  </div>
+<% } else { %>
+  <div class="writeup-list" id="writeupList">
+    <% writeups.forEach(w => { %>
+    <a class="writeup-item" href="/writeups/<%= w.id %>"
+       data-title="<%= w.title.toLowerCase() %>"
+       data-author="<%= (w.author || '').toLowerCase() %>"
+       data-challenge="<%= (w.challenge_title || '').toLowerCase() %>">
+      <div class="wi-main">
+        <div class="wi-title"><%= w.title %></div>
+        <div class="wi-meta">
+          <% if (isPrivileged) { %>
+            <span class="author-tag">👤 <%= w.author %></span>
+          <% } %>
+          <% if (w.challenge_title) { %>
+            <span class="challenge-badge">🎯 <%= w.challenge_title %></span>
+          <% } %>
+          <span><%= new Date(w.created_at).toLocaleString('ko-KR') %></span>
+          <% if (w.updated_at > w.created_at) { %>
+            <span style="color:var(--accent);font-size:.72rem;">(수정됨)</span>
+          <% } %>
+        </div>
+      </div>
+      <span style="color:var(--muted);font-size:1rem;">›</span>
+    </a>
+    <% }) %>
+  </div>
+<% } %>
+
+<% if (isPrivileged) { %>
+<script>
+(function() {
+  const searchInput    = document.getElementById('wiSearch');
+  const challengeSel   = document.getElementById('wiChallenge');
+  const authorSel      = document.getElementById('wiAuthor');
+  const resultCount    = document.getElementById('resultCount');
+  const noResult       = document.getElementById('noResult');
+  const items          = document.querySelectorAll('.writeup-item');
+  const total          = items.length;
+
+  function filter() {
+    const q   = searchInput.value.trim().toLowerCase();
+    const ch  = challengeSel.value;
+    const au  = authorSel.value;
+    let visible = 0;
+
+    items.forEach(item => {
+      const titleMatch     = !q  || item.dataset.title.includes(q) || item.dataset.author.includes(q) || item.dataset.challenge.includes(q);
+      const challengeMatch = !ch || item.dataset.challenge === ch;
+      const authorMatch    = !au || item.dataset.author === au;
+      const show = titleMatch && challengeMatch && authorMatch;
+      item.dataset.hidden = show ? 'false' : 'true';
+      if (show) visible++;
+    });
+
+    resultCount.textContent = (q || ch || au) ? `${visible} / ${total}건` : `총 ${total}건`;
+    noResult.classList.toggle('visible', visible === 0 && total > 0);
+  }
+
+  searchInput.addEventListener('input', filter);
+  challengeSel.addEventListener('change', filter);
+  authorSel.addEventListener('change', filter);
+
+  // 초기 카운트 표시
+  resultCount.textContent = `총 ${total}건`;
+})();
+</script>
+<% } %>
+
+<%- include('../partials/footer') %>

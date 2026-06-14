@@ -1,0 +1,104 @@
+version: '3.8'
+
+services:
+  # WEB-01: robots.txt
+  web01:
+    build: ./web01
+    ports:
+      - "9001:9001"
+    restart: unless-stopped
+
+  # WEB-02: HTML 소스 주석
+  web02:
+    build: ./web02
+    ports:
+      - "9002:9002"
+    restart: unless-stopped
+
+  # WEB-03: 쿠키 조작
+  web03:
+    build: ./web03
+    ports:
+      - "9003:9003"
+    restart: unless-stopped
+
+  # WEB-04: SQL 인젝션 (PostgreSQL)
+  db_web04:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ctf
+      POSTGRES_USER: ctf
+      POSTGRES_PASSWORD: CHANGE_ME_04
+    volumes:
+      - ./web04/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ctf"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  web04:
+    build: ./web04
+    ports:
+      - "9004:9004"
+    depends_on:
+      db_web04:
+        condition: service_healthy
+    environment:
+      DB_HOST: db_web04
+      DB_NAME: ctf
+      DB_USER: ctf
+      DB_PASS: CHANGE_ME_04
+    restart: unless-stopped
+
+  # WEB-05: IDOR (PostgreSQL)
+  db_web05:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ctf
+      POSTGRES_USER: ctf
+      POSTGRES_PASSWORD: CHANGE_ME_05
+    volumes:
+      - ./web05/init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ctf"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  web05:
+    build: ./web05
+    ports:
+      - "9005:9005"
+    depends_on:
+      db_web05:
+        condition: service_healthy
+    environment:
+      DB_HOST: db_web05
+      DB_NAME: ctf
+      DB_USER: ctf
+      DB_PASS: CHANGE_ME_05
+    restart: unless-stopped
+
+  # WEB-06: 파일 업로드 (PHP+Apache)
+  web06:
+    build: ./web06
+    ports:
+      - "9006:80"
+    restart: unless-stopped
+
+  # WEB-07: JWT 알고리즘 혼용
+  web07:
+    build: ./web07
+    ports:
+      - "9007:9007"
+    restart: unless-stopped
+
+  # WEB-08: SSTI + WAF 우회
+  web08:
+    build: ./web08
+    ports:
+      - "9008:9008"
+    restart: unless-stopped

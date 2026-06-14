@@ -1,0 +1,77 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+  .page-header { margin-bottom:1.5rem; }
+  .page-header h1 { font-size:1.5rem; font-weight:700; }
+  table { width:100%; border-collapse:collapse; font-size:.88rem; }
+  th { color:var(--muted); font-weight:600; text-align:left; padding:.6rem .8rem; border-bottom:1px solid var(--border); font-size:.78rem; text-transform:uppercase; }
+  td { padding:.7rem .8rem; border-bottom:1px solid rgba(48,54,61,.5); vertical-align:middle; }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:rgba(255,255,255,.02); }
+  .cat-tag { display:inline-block; padding:.15rem .5rem; border-radius:4px; font-size:.75rem; background:rgba(88,166,255,.15); color:var(--accent); }
+  .result-correct { display:inline-flex; align-items:center; gap:.3rem; padding:.2rem .65rem; border-radius:20px; font-size:.78rem; font-weight:600; background:rgba(63,185,80,.12); color:var(--success); }
+  .result-wrong   { display:inline-flex; align-items:center; gap:.3rem; padding:.2rem .65rem; border-radius:20px; font-size:.78rem; font-weight:600; background:rgba(248,81,73,.1);  color:var(--danger); }
+  .empty-hint { color:var(--muted); text-align:center; padding:3rem 0; }
+  .summary-row { display:flex; gap:2rem; flex-wrap:wrap; margin-bottom:1.5rem; }
+  .summary-item { color:var(--muted); font-size:.88rem; }
+  .summary-item span { color:var(--text); font-weight:600; }
+</style>
+
+<div class="page-header">
+  <h1>제출 기록</h1>
+</div>
+
+<% if (submissions.length === 0) { %>
+  <div class="empty-hint">
+    아직 제출한 플래그가 없습니다. <a href="/challenges">문제 풀러 가기 →</a>
+  </div>
+<% } else { %>
+  <%
+    const totalSubs    = submissions.length;
+    const correctSubs  = submissions.filter(s => s.is_correct).length;
+  %>
+  <div class="summary-row">
+    <div class="summary-item">총 제출: <span><%= totalSubs %></span></div>
+    <div class="summary-item">정답: <span style="color:var(--success);"><%= correctSubs %></span></div>
+    <div class="summary-item">오답: <span style="color:var(--danger);"><%= totalSubs - correctSubs %></span></div>
+  </div>
+
+  <div class="card" style="padding:0; overflow:hidden;">
+    <table>
+      <thead>
+        <tr>
+          <th>문제</th>
+          <th>카테고리</th>
+          <th>점수</th>
+          <th>결과</th>
+          <th>제출 시각</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% submissions.forEach(s => { %>
+        <tr>
+          <td style="font-weight:500;">
+            <a href="/challenges" style="color:var(--text);text-decoration:none;">
+              <%= s.challenge_title %>
+            </a>
+          </td>
+          <td><span class="cat-tag"><%= s.category %></span></td>
+          <td style="color:var(--accent); font-weight:600;"><%= s.points %></td>
+          <td>
+            <% if (s.is_correct) { %>
+              <span class="result-correct">&#10003; 정답</span>
+            <% } else { %>
+              <span class="result-wrong">&#10007; 오답</span>
+            <% } %>
+          </td>
+          <td class="text-muted" style="font-size:.82rem;white-space:nowrap;">
+            <%= new Date(s.submitted_at).toLocaleString('ko-KR') %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

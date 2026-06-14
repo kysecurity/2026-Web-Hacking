@@ -1,0 +1,8 @@
+=== RSA CHALLENGE ===
+n = 999999882000002392000063126000281799
+e = 3
+c = 791066396845378408000074468350218879
+
+Note: The exponent is suspiciously small...
+Hint: When e=3 and the message is short, no padding is needed to break it.
+      Try computing the integer cube root of c directly!

@@ -1,0 +1,216 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+/* ── 매트릭스 배경 캔버스 ──────────────────────────────────── */
+#matrix-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+#matrix-canvas.ready { opacity: 1; }
+
+/* ── Auth 레이아웃 ─────────────────────────────────────────── */
+.auth-page {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2.5rem 1rem 3rem;
+  min-height: calc(100vh - var(--nav-h) - 80px);
+}
+.auth-wrap {
+  width: 100%;
+  max-width: 420px;
+  animation: fadeInUp .5s ease both;
+}
+
+/* ── 브랜드 ────────────────────────────────────────────────── */
+.auth-brand {
+  text-align: center;
+  margin-bottom: 1.75rem;
+}
+.auth-brand-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  margin-bottom: .85rem;
+  overflow: hidden;
+  padding: 4px;
+}
+.auth-brand-title {
+  font-family: var(--font-head);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -.02em;
+}
+.auth-brand-sub {
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  color: var(--muted);
+  margin-top: .25rem;
+  letter-spacing: .04em;
+}
+
+/* ── 카드 ──────────────────────────────────────────────────── */
+.auth-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 2rem 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+.auth-card-title {
+  font-family: var(--font-head);
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 1.5rem;
+  color: var(--text);
+}
+
+/* input focus */
+.auth-card .form-control:focus { border-color: var(--accent2); }
+html.light-mode .auth-card .form-control:focus { box-shadow: 0 0 0 3px rgba(var(--accent2-rgb),.1); }
+
+/* submit button */
+.auth-submit {
+  width: 100%;
+  margin-top: .65rem;
+  padding: .75rem;
+  font-size: .95rem;
+  letter-spacing: .02em;
+}
+
+/* bottom links */
+.auth-links {
+  margin-top: 1.25rem;
+  font-size: .84rem;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+  color: var(--muted);
+}
+.auth-links a { color: var(--accent2); }
+.auth-links a:hover { color: var(--accent); }
+</style>
+
+<%# 매트릭스 캔버스 (body::before 위) %>
+<canvas id="matrix-canvas" aria-hidden="true"></canvas>
+
+<div class="auth-page">
+  <div class="auth-wrap">
+    <%# 브랜드 %>
+    <div class="auth-brand">
+      <div class="auth-brand-icon">
+        <img src="/public/images/logo.png" width="48" height="48" alt="건양대학교 스마트보안학과" style="border-radius:50%;object-fit:contain;display:block;" />
+      </div>
+      <div class="auth-brand-title">K-CTF</div>
+      <div class="auth-brand-sub">건양대학교 스마트보안학과</div>
+    </div>
+
+    <%# 카드 %>
+    <div class="auth-card">
+      <h2 class="auth-card-title">로그인</h2>
+
+      <% if (error) { %>
+        <div class="alert alert-danger"><%= error %></div>
+      <% } %>
+      <% if (locals.query && locals.query.banned) { %>
+        <div class="alert alert-danger">계정이 정지되었습니다. 운영진에게 문의하세요.</div>
+      <% } %>
+
+      <form action="/auth/login" method="POST" autocomplete="off" novalidate>
+        <div class="form-group">
+          <label for="username">아이디</label>
+          <input type="text" id="username" name="username" class="form-control"
+            maxlength="32" required autofocus autocomplete="username" />
+        </div>
+        <div class="form-group">
+          <label for="password">비밀번호</label>
+          <input type="password" id="password" name="password" class="form-control"
+            maxlength="64" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn-primary auth-submit">로그인</button>
+      </form>
+
+      <div class="auth-links">
+        <span>계정이 없으신가요? <a href="/auth/register">회원가입</a></span>
+        <span style="display:flex;gap:.75rem;">
+          <a href="/auth/find-username">아이디 찾기</a>
+          <a href="/auth/forgot-password">비밀번호 찾기</a>
+        </span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%# 매트릭스 레인 (매우 흐릿, 분위기용) %>
+<script>
+(function () {
+  var canvas = document.getElementById('matrix-canvas');
+  if (!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext('2d');
+  var W, H, cols, drops;
+  var CHARS = '01アイウエオカキクケコサシスセソタチツテトナニヌネノ';
+  var FONT_SIZE = 14;
+  var isDark = !document.documentElement.classList.contains('light-mode');
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    cols  = Math.floor(W / FONT_SIZE);
+    drops = Array.from({ length: cols }, function () {
+      return Math.floor(Math.random() * -H / FONT_SIZE);
+    });
+  }
+
+  function draw() {
+    isDark = !document.documentElement.classList.contains('light-mode');
+    if (!isDark) {
+      ctx.fillStyle = 'rgba(240,244,255,0.06)';
+    } else {
+      ctx.fillStyle = 'rgba(10,14,26,0.06)';
+    }
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.font = FONT_SIZE + 'px "JetBrains Mono", monospace';
+    for (var i = 0; i < drops.length; i++) {
+      var ch = CHARS[Math.floor(Math.random() * CHARS.length)];
+      var y = drops[i] * FONT_SIZE;
+      var alpha = isDark ? 0.18 : 0.10;
+      ctx.fillStyle = isDark
+        ? 'rgba(0,255,156,' + alpha + ')'
+        : 'rgba(5,150,105,' + alpha + ')';
+      if (y > 0) ctx.fillText(ch, i * FONT_SIZE, y);
+      if (y > H && Math.random() > 0.975) drops[i] = 0;
+      else drops[i]++;
+    }
+  }
+
+  var raf;
+  function start() {
+    if (raf) return;
+    function loop() { draw(); raf = requestAnimationFrame(loop); }
+    raf = requestAnimationFrame(loop);
+    setTimeout(function () { canvas.classList.add('ready'); }, 100);
+  }
+
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+  // 약간 지연 후 시작 (페이지 로드 완료 후)
+  window.addEventListener('load', start);
+  if (document.readyState === 'complete') start();
+})();
+</script>
+
+<%- include('../partials/footer') %>

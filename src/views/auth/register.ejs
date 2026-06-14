@@ -1,0 +1,345 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+/* login.ejs 와 공유 스타일 (같은 페이지 구조) */
+#matrix-canvas {
+  position: fixed; inset: 0; z-index: 0;
+  opacity: 0; pointer-events: none;
+  transition: opacity 1.2s ease;
+}
+#matrix-canvas.ready { opacity: 1; }
+
+.auth-page {
+  position: relative; z-index: 1;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 2rem 1rem 3rem;
+}
+.auth-wrap {
+  width: 100%; max-width: 500px;
+  animation: fadeInUp .5s ease both;
+}
+.auth-brand { text-align: center; margin-bottom: 1.5rem; }
+.auth-brand-icon {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 56px; height: 56px; border-radius: 50%;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+  margin-bottom: .85rem;
+  overflow: hidden;
+  padding: 4px;
+}
+.auth-brand-title {
+  font-family: var(--font-head); font-size: 1.15rem; font-weight: 800;
+  color: var(--text);
+  letter-spacing: -.02em;
+}
+.auth-brand-sub {
+  font-family: var(--font-mono); font-size: .72rem;
+  color: var(--muted); margin-top: .25rem; letter-spacing: .04em;
+}
+.auth-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-xl); padding: 2rem 1.75rem;
+  box-shadow: var(--shadow-sm);
+}
+.auth-card-title {
+  font-family: var(--font-head); font-size: 1.1rem; font-weight: 700;
+  text-align: center; margin-bottom: 1.5rem; color: var(--text);
+}
+.auth-card .form-control:focus { border-color: var(--accent2); }
+html.light-mode .auth-card .form-control:focus { box-shadow: 0 0 0 3px rgba(var(--accent2-rgb),.1); }
+
+/* ── 안내 박스 ─────────────────────────────────────────────── */
+.info-box {
+  background: rgba(var(--accent2-rgb), .06);
+  border: 1px solid rgba(var(--accent2-rgb), .2);
+  border-left: 3px solid var(--accent2);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: .85rem 1rem;
+  margin-bottom: 1.1rem;
+  font-size: .8rem;
+}
+.info-box-title {
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--accent2);
+  margin-bottom: .4rem;
+}
+.info-box ul { margin: 0 0 0 1rem; line-height: 1.9; color: var(--muted); }
+.info-box ul li strong { color: var(--text); }
+.info-box-sep { border: none; border-top: 1px solid rgba(var(--accent2-rgb),.15); margin: .5rem 0; }
+
+.recovery-notice {
+  background: rgba(var(--success-rgb), .07);
+  border: 1px solid rgba(var(--success-rgb), .25);
+  border-radius: var(--radius);
+  padding: .8rem 1rem;
+  margin-bottom: 1.1rem;
+  font-size: .82rem;
+  color: var(--success);
+  display: flex;
+  align-items: flex-start;
+  gap: .55rem;
+}
+html.light-mode .recovery-notice { background: rgba(var(--success-rgb),.06); }
+
+/* ── 비밀번호 강도 미터 ────────────────────────────────────── */
+.pw-strength-wrap { margin-top: .45rem; }
+.pw-strength-bars {
+  display: flex; gap: 4px; margin-bottom: .3rem;
+}
+.pw-bar {
+  flex: 1; height: 4px; border-radius: 2px;
+  background: var(--surface3);
+  transition: background .25s;
+}
+.pw-bar.active-1 { background: var(--danger); }
+.pw-bar.active-2 { background: var(--warning); }
+.pw-bar.active-3 { background: #a0d020; }
+.pw-bar.active-4 { background: var(--success); }
+
+.pw-strength-label {
+  font-family: var(--font-mono); font-size: .68rem;
+  color: var(--muted); min-height: 1rem;
+}
+.pw-strength-label.s1 { color: var(--danger); }
+.pw-strength-label.s2 { color: var(--warning); }
+.pw-strength-label.s3 { color: #a0d020; }
+.pw-strength-label.s4 { color: var(--success); }
+
+/* pw rule 체크리스트 */
+.pw-rules { font-size: .75rem; margin-top: .4rem; line-height: 1.8; }
+.pw-rules span { display: block; color: var(--muted); transition: color .15s; }
+.pw-rules span.ok  { color: var(--success); }
+.pw-rules span.err { color: var(--danger); }
+
+/* field hints */
+.field-hint { font-size: .75rem; margin-top: .25rem; min-height: 1.1rem; }
+.hint-ok  { color: var(--success); }
+.hint-err { color: var(--danger); }
+.optional-label { font-size: .72rem; color: var(--muted); margin-left: .35rem; }
+</style>
+
+<canvas id="matrix-canvas" aria-hidden="true"></canvas>
+
+<div class="auth-page">
+  <div class="auth-wrap">
+    <div class="auth-brand">
+      <div class="auth-brand-icon">
+        <img src="/public/images/logo.png" width="48" height="48" alt="건양대학교 스마트보안학과" style="border-radius:50%;object-fit:contain;display:block;" />
+      </div>
+      <div class="auth-brand-title">K-CTF</div>
+      <div class="auth-brand-sub">건양대학교 스마트보안학과</div>
+    </div>
+
+    <div class="auth-card">
+      <h2 class="auth-card-title">회원가입</h2>
+
+      <% if (error) { %>
+        <div class="alert alert-danger"><%= error %></div>
+      <% } %>
+
+      <!-- 복구코드 안내 -->
+      <div class="recovery-notice">
+        <span style="font-size:1.1rem;flex-shrink:0;">🔐</span>
+        <div>가입 완료 후 <strong>복구코드</strong>가 발급됩니다.
+          비밀번호 분실 시 유일한 복구 수단이므로 반드시 안전한 곳에 보관하세요.</div>
+      </div>
+
+      <!-- 규칙 안내 -->
+      <div class="info-box">
+        <div class="info-box-title">아이디 / 닉네임 규칙</div>
+        <ul>
+          <li>아이디: <strong>5~32자</strong>, 영문/숫자/_/- (비공개)</li>
+          <li>닉네임: <strong>2~20자</strong>, 한글/영문/숫자/_/-/띄어쓰기 허용 (스코어보드 표시)</li>
+        </ul>
+        <hr class="info-box-sep">
+        <div class="info-box-title">비밀번호 규칙</div>
+        <ul>
+          <li>8자 이상 (최대 64자)</li>
+          <li><strong>대문자, 소문자, 숫자, 특수문자</strong> 각 1개 이상 필수</li>
+          <li>허용 특수문자: <strong>!@#$%^&amp;*()-_+=[]{}|;:.,?/~</strong></li>
+        </ul>
+      </div>
+
+      <form id="regForm" action="/auth/register" method="POST" autocomplete="off" novalidate>
+
+        <!-- 아이디 -->
+        <div class="form-group">
+          <label for="username">
+            아이디
+            <span class="optional-label">(로그인용, 비공개)</span>
+          </label>
+          <input type="text" id="username" name="username" class="form-control"
+            minlength="5" maxlength="32" pattern="[A-Za-z0-9_\-]{5,32}"
+            required autofocus autocomplete="off" placeholder="5~32자, 영문/숫자/_/-" />
+          <div class="field-hint" id="unHint"></div>
+        </div>
+
+        <!-- 닉네임 -->
+        <div class="form-group">
+          <label for="nickname">
+            닉네임
+            <span class="optional-label" style="color:var(--accent2)">(스코어보드 표시)</span>
+          </label>
+          <input type="text" id="nickname" name="nickname" class="form-control"
+            minlength="2" maxlength="20" required autocomplete="off"
+            placeholder="2~20자, 한글/영문/숫자/_/-/띄어쓰기" />
+          <div class="field-hint" id="nkHint"></div>
+        </div>
+
+        <!-- 비밀번호 -->
+        <div class="form-group">
+          <label for="password">비밀번호</label>
+          <input type="password" id="password" name="password" class="form-control"
+            minlength="8" maxlength="64" required autocomplete="new-password" placeholder="8자 이상" />
+          <!-- 강도 미터 (JS가 조작) -->
+          <div class="pw-strength-wrap" id="pwStrengthWrap" style="display:none">
+            <div class="pw-strength-bars">
+              <div class="pw-bar" id="pb1"></div>
+              <div class="pw-bar" id="pb2"></div>
+              <div class="pw-bar" id="pb3"></div>
+              <div class="pw-bar" id="pb4"></div>
+            </div>
+            <div class="pw-strength-label" id="pwStrengthLabel"></div>
+          </div>
+          <div class="pw-rules" id="pwRules" style="display:none;">
+            <span id="r-len">○ 8자 이상</span>
+            <span id="r-upper">○ 대문자 1개 이상</span>
+            <span id="r-lower">○ 소문자 1개 이상</span>
+            <span id="r-digit">○ 숫자 1개 이상</span>
+            <span id="r-special">○ 특수문자 1개 이상 (!@#$%^&amp;*()-_+=[]{}|;:.,?/~)</span>
+            <span id="r-chars">○ 금지 문자 없음</span>
+          </div>
+        </div>
+
+        <!-- 비밀번호 확인 -->
+        <div class="form-group">
+          <label for="confirmPassword">비밀번호 확인</label>
+          <input type="password" id="confirmPassword" name="confirmPassword" class="form-control"
+            minlength="8" maxlength="64" required autocomplete="new-password" />
+          <div class="field-hint" id="confirmHint"></div>
+        </div>
+
+        <!-- 전화번호 -->
+        <div class="form-group">
+          <label for="phone_number">
+            전화번호
+            <span style="font-size:.72rem;color:var(--danger);margin-left:.2rem;">*필수</span>
+            <span class="optional-label">(아이디 찾기 · 비밀번호 재설정)</span>
+          </label>
+          <input type="tel" id="phone_number" name="phone_number" class="form-control"
+            maxlength="20" required autocomplete="tel" placeholder="010-1234-5678" />
+          <div style="font-size:.74rem;color:var(--muted);margin-top:.25rem;">
+            하이픈 포함/제외 모두 가능합니다.
+          </div>
+        </div>
+
+        <button type="submit" class="btn-primary btn-primary-full" style="margin-top:.65rem;padding:.75rem;">
+          회원가입
+        </button>
+      </form>
+
+      <p class="text-center text-muted" style="margin-top:1.25rem;font-size:.875rem;">
+        이미 계정이 있으신가요? <a href="/auth/login">로그인</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<%# 비밀번호 강도 미터 추가 스크립트 (register-validate.js와 함께 동작) %>
+<script>
+(function () {
+  var pwInput = document.getElementById('password');
+  var wrap    = document.getElementById('pwStrengthWrap');
+  var label   = document.getElementById('pwStrengthLabel');
+  var bars    = [
+    document.getElementById('pb1'),
+    document.getElementById('pb2'),
+    document.getElementById('pb3'),
+    document.getElementById('pb4'),
+  ];
+  var LABELS = ['', '취약', '보통', '양호', '강력'];
+  var CLASSES = ['', 's1', 's2', 's3', 's4'];
+
+  if (!pwInput || !wrap) return;
+
+  function score(pw) {
+    if (!pw) return 0;
+    var s = 0;
+    if (pw.length >= 8)   s++;
+    if (/[A-Z]/.test(pw)) s++;
+    if (/[0-9]/.test(pw)) s++;
+    if (/[^A-Za-z0-9]/.test(pw)) s++;
+    return s;
+  }
+
+  pwInput.addEventListener('input', function () {
+    var pw = this.value;
+    if (!pw) { wrap.style.display = 'none'; return; }
+    wrap.style.display = 'block';
+    var s = score(pw);
+    bars.forEach(function (b, i) {
+      b.className = 'pw-bar' + (i < s ? ' active-' + s : '');
+    });
+    label.className = 'pw-strength-label ' + (CLASSES[s] || '');
+    label.textContent = LABELS[s] || '';
+  });
+})();
+</script>
+
+<script src="/public/js/register-validate.js"></script>
+
+<%# 매트릭스 레인 (login.ejs 와 동일) %>
+<script>
+(function () {
+  var canvas = document.getElementById('matrix-canvas');
+  if (!canvas || !canvas.getContext) return;
+  var ctx = canvas.getContext('2d');
+  var W, H, cols, drops;
+  var CHARS = '01アイウエオカキクサシスセタチツナニヌ';
+  var FONT_SIZE = 14;
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    cols  = Math.floor(W / FONT_SIZE);
+    drops = Array.from({ length: cols }, function () {
+      return Math.floor(Math.random() * -H / FONT_SIZE);
+    });
+  }
+  function draw() {
+    var isDark = !document.documentElement.classList.contains('light-mode');
+    ctx.fillStyle = isDark ? 'rgba(10,14,26,0.06)' : 'rgba(240,244,255,0.06)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.font = FONT_SIZE + 'px "JetBrains Mono", monospace';
+    var alpha = isDark ? 0.15 : 0.08;
+    for (var i = 0; i < drops.length; i++) {
+      var ch = CHARS[Math.floor(Math.random() * CHARS.length)];
+      var y  = drops[i] * FONT_SIZE;
+      ctx.fillStyle = isDark
+        ? 'rgba(0,255,156,' + alpha + ')'
+        : 'rgba(5,150,105,' + alpha + ')';
+      if (y > 0) ctx.fillText(ch, i * FONT_SIZE, y);
+      if (y > H && Math.random() > 0.975) drops[i] = 0;
+      else drops[i]++;
+    }
+  }
+  var raf;
+  function start() {
+    if (raf) return;
+    function loop() { draw(); raf = requestAnimationFrame(loop); }
+    raf = requestAnimationFrame(loop);
+    setTimeout(function () { canvas.classList.add('ready'); }, 100);
+  }
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('load', start);
+  if (document.readyState === 'complete') start();
+})();
+</script>
+
+<%- include('../partials/footer') %>

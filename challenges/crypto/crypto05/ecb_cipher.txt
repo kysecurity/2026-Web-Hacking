@@ -1,0 +1,12 @@
+=== AES-ECB ENCRYPTED FLAG ===
+Key (NOT secret in this challenge, for educational purposes): KONYANG_CTF_2025
+
+Encrypted flag (hex, XOR-ECB mode):
+0d030f1e3a7a222c1c67253d6d5d025178103e6a2f29326e2d0b242646036d013f107a06357f2a6c3e54465f32303235
+
+Notice: same plaintext block → same ciphertext block (ECB weakness)
+Decrypt each 16-byte block independently with the key.
+
+Block 1: 0d030f1e3a7a222c1c67253d6d5d0251
+Block 2: 78103e6a2f29326e2d0b242646036d01
+Block 3: 3f107a06357f2a6c3e54465f32303235

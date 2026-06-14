@@ -1,0 +1,86 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+  .rc-wrap { max-width:500px; margin:2rem auto; }
+  .rc-code-box {
+    background: var(--bg); border: 2px solid var(--success);
+    border-radius: 10px; padding: 1.5rem; text-align: center; margin: 1.5rem 0;
+  }
+  .rc-code-label { font-size:.8rem; color:var(--muted); margin-bottom:.6rem; text-transform:uppercase; letter-spacing:.06em; }
+  .rc-code-value {
+    font-size: 1.65rem; font-weight: 700; letter-spacing: .18em;
+    color: var(--success); font-family: 'Courier New', monospace;
+  }
+  .rc-actions { display:flex; gap:.75rem; justify-content:center; margin-top:1rem; flex-wrap:wrap; }
+  .rc-copy-btn, .rc-dl-btn {
+    background: rgba(63,185,80,.1); color: var(--success);
+    border: 1px solid rgba(63,185,80,.3); border-radius:6px;
+    padding: .45rem 1rem; font-size:.875rem; cursor:pointer;
+    transition: background .15s;
+  }
+  .rc-copy-btn:hover, .rc-dl-btn:hover { background: rgba(63,185,80,.2); }
+  .copy-msg { font-size:.8rem; color:var(--success); min-height:1.2rem; text-align:center; margin-top:.4rem; }
+
+  .warn-box {
+    background: rgba(248,81,73,.08); border: 1px solid rgba(248,81,73,.3);
+    border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; font-size:.85rem;
+  }
+  .warn-box ul { margin:.5rem 0 0 1.25rem; line-height:1.9; color:var(--text); }
+  .warn-box strong { color: var(--danger); }
+
+  .info-box {
+    background: rgba(88,166,255,.07); border: 1px solid rgba(88,166,255,.25);
+    border-radius: 8px; padding: .85rem 1.1rem; font-size:.82rem; color:var(--muted); margin-top:1rem;
+  }
+  .confirm-btn-wrap { margin-top:1.5rem; }
+</style>
+
+<div class="rc-wrap">
+  <div class="card">
+    <h2 style="text-align:center;margin-bottom:1.25rem;">&#128274; 복구코드 안내</h2>
+
+    <!-- 경고 박스 -->
+    <div class="warn-box">
+      <strong>&#9888; 반드시 지금 저장하세요!</strong>
+      <ul>
+        <li>이 화면을 벗어나면 복구코드를 <strong>다시 볼 수 없습니다.</strong></li>
+        <li>비밀번호를 잊었을 때 이 코드로만 계정을 복구할 수 있습니다.</li>
+        <li>복구코드를 분실하면 운영진 Discord로 문의해야 합니다.</li>
+      </ul>
+    </div>
+
+    <!-- 복구코드 표시 -->
+    <div class="rc-code-box">
+      <div class="rc-code-label">&#128273; 나의 복구코드</div>
+      <div class="rc-code-value" id="recoveryCodeDisplay" data-code="<%= recoveryCode %>">
+        <%= recoveryCode %>
+      </div>
+      <div class="rc-actions">
+        <button id="copyCodeBtn" class="rc-copy-btn">&#128203; 복사</button>
+        <button id="downloadCodeBtn" class="rc-dl-btn">&#128190; 텍스트 저장</button>
+      </div>
+      <div class="copy-msg" id="copyMsg"></div>
+    </div>
+
+    <!-- 안내 -->
+    <div class="info-box">
+      &#128161; 복구코드 사용 방법: <a href="/auth/recovery">복구코드로 비밀번호 재설정</a> 페이지에서
+      아이디와 복구코드를 입력하면 새 비밀번호를 설정할 수 있습니다.
+    </div>
+
+    <!-- 확인 버튼 -->
+    <div class="confirm-btn-wrap">
+      <a href="/" class="btn-primary btn-primary-full" style="display:block;text-align:center;text-decoration:none;padding:.65rem;">
+        &#10003; 저장했습니다 — 시작하기
+      </a>
+    </div>
+
+    <p class="text-center text-muted" style="margin-top:1rem;font-size:.78rem;">
+      이 페이지를 새로고침하거나 나가면 복구코드는 사라집니다.
+    </p>
+  </div>
+</div>
+
+<script src="/public/js/recovery-code.js"></script>
+
+<%- include('../partials/footer') %>

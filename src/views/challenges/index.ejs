@@ -1,0 +1,501 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+/* ── 카테고리 색상 ─────────────────────────────────────────── */
+:root {
+  --cat-web:#4a9eff; --cat-pwn:#e5534b; --cat-crypto:#8b5cf6;
+  --cat-forensic:#d29922; --cat-rev:#22bcd4; --cat-misc:#3fb950;
+  --cat-osint:#4ec994; --cat-network:#5ea8ff; --cat-default:#4a9eff;
+}
+html.light-mode {
+  --cat-web:#0969da; --cat-pwn:#cf222e; --cat-crypto:#7c3aed;
+  --cat-forensic:#9a6700; --cat-rev:#0e7490; --cat-misc:#1a7f37;
+  --cat-osint:#14b8a6; --cat-network:#2563eb; --cat-default:#0969da;
+}
+
+/* ── 툴바 (검색 + 필터) ──────────────────────────────────── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+  padding: .85rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.search-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 180px;
+}
+.search-icon {
+  position: absolute; left: .75rem; top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted); pointer-events: none;
+  width: 14px; height: 14px;
+}
+.search-input {
+  width: 100%;
+  background: var(--surface3);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  color: var(--text);
+  padding: .5rem .75rem .5rem 2.1rem;
+  font-size: .875rem;
+  outline: none;
+  transition: border-color var(--trans);
+  font-family: inherit;
+}
+.search-input:focus { border-color: var(--accent2); }
+html.light-mode .search-input { background: #fff; }
+
+.filter-group {
+  display: flex;
+  gap: .3rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.filter-sep {
+  width: 1px; height: 20px;
+  background: var(--border2);
+  flex-shrink: 0;
+}
+.filter-btn {
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--muted);
+  border-radius: var(--radius-sm);
+  padding: .3rem .65rem;
+  font-size: .78rem;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all var(--trans);
+  white-space: nowrap;
+}
+.filter-btn:hover { color: var(--text); border-color: var(--border2); background: var(--surface2); }
+.filter-btn.active {
+  background: var(--accent2);
+  border-color: var(--accent2);
+  color: #fff;
+}
+html.light-mode .filter-btn.active { color: #fff; }
+
+/* ── 진행도 ──────────────────────────────────────────────── */
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+.progress-stat {
+  font-size: .875rem;
+  color: var(--muted);
+}
+.progress-stat strong { color: var(--text); font-family: var(--font-mono); }
+.progress-bar-track {
+  flex: 1;
+  min-width: 120px;
+  max-width: 260px;
+  height: 6px;
+  background: var(--surface3);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--accent2);
+  border-radius: 3px;
+  transition: width .5s ease;
+}
+.progress-pct {
+  font-family: var(--font-mono);
+  font-size: .8rem;
+  color: var(--accent2);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ── 카테고리 섹션 ─────────────────────────────────────────── */
+.category-section { margin-bottom: 2rem; }
+.category-section.hidden { display: none; }
+
+.cat-hdr {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  margin-bottom: .85rem;
+  padding-bottom: .55rem;
+  border-bottom: 1px solid var(--border);
+}
+.cat-dot {
+  width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  background: var(--cat-color, var(--cat-default));
+}
+.cat-name {
+  font-family: var(--font-mono);
+  font-size: .78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--text2);
+}
+.cat-count {
+  font-family: var(--font-mono);
+  font-size: .72rem;
+  color: var(--muted);
+}
+.cat-solved {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: .68rem;
+  font-weight: 600;
+  color: var(--success);
+}
+
+/* ── 문제 카드 ─────────────────────────────────────────────── */
+.challenge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+  gap: .7rem;
+}
+
+.ch-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1rem 1.1rem .85rem;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: .3rem;
+  transition: border-color var(--trans), background var(--trans);
+  position: relative;
+  overflow: hidden;
+  min-height: 115px;
+}
+.ch-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: var(--cat-color, var(--cat-default));
+  opacity: .55;
+}
+.ch-card:hover {
+  border-color: var(--border2);
+  background: var(--surface2);
+  color: inherit;
+}
+.ch-card:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+
+/* Solved card */
+.ch-card.solved {
+  background: rgba(var(--success-rgb), .04);
+  border-color: rgba(var(--success-rgb), .28);
+}
+.ch-card.solved::before { background: var(--success); opacity: .7; }
+.ch-card.solved:hover { border-color: rgba(var(--success-rgb), .45); }
+
+/* Hidden by filter */
+.ch-card.filtered { display: none; }
+
+/* solved check */
+.ch-solved-icon {
+  position: absolute; top: .6rem; right: .65rem;
+  width: 16px; height: 16px;
+  background: var(--success);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: .58rem;
+  color: #fff;
+  font-weight: 700;
+}
+
+.ch-pts {
+  font-family: var(--font-mono);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+}
+.ch-card.solved .ch-pts { color: var(--success); }
+
+.ch-title {
+  color: var(--text2);
+  font-weight: 600;
+  font-size: .855rem;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ch-card:hover .ch-title { color: var(--text); }
+
+.ch-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: .45rem;
+  border-top: 1px solid var(--border);
+}
+.ch-meta {
+  font-family: var(--font-mono);
+  font-size: .66rem;
+  color: var(--muted);
+}
+
+/* ── 빈 상태 ──────────────────────────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: 4rem 1rem;
+  color: var(--muted);
+}
+.empty-state .empty-icon { font-size: 2.5rem; margin-bottom: .85rem; opacity: .4; }
+.empty-title { font-size: 1.15rem; font-weight: 700; color: var(--warning); margin-bottom: .45rem; }
+
+/* no-results (after filter) */
+.no-results {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  color: var(--muted);
+  font-size: .9rem;
+  display: none;
+}
+.no-results.show { display: block; }
+
+@media (max-width: 600px) {
+  .toolbar { gap: .4rem; padding: .7rem .85rem; }
+  .challenge-grid { grid-template-columns: repeat(auto-fill, minmax(148px, 1fr)); gap: .55rem; }
+  .filter-group { gap: .25rem; }
+}
+</style>
+
+<div class="page-hdr">
+  <h1>문제</h1>
+  <% if (!user) { %>
+    <span class="text-muted" style="font-size:.875rem;">풀려면 <a href="/auth/login">로그인</a> 필요</span>
+  <% } %>
+</div>
+
+<% const catKeys = Object.keys(categories); %>
+
+<% if (typeof ctfPending !== 'undefined' && ctfPending) { %>
+  <div class="empty-state">
+    <div class="empty-icon">⏳</div>
+    <div class="empty-title">대회 준비 중입니다</div>
+    <div>관리자가 CTF를 시작하면 문제가 공개됩니다.</div>
+  </div>
+<% } else if (catKeys.length === 0) { %>
+  <div class="empty-state">
+    <div class="empty-icon" style="opacity:.3">🔒</div>
+    <div style="font-size:1rem;color:var(--muted);">아직 공개된 문제가 없습니다.</div>
+  </div>
+<% } else { %>
+
+  <%
+    let totalChallenges = 0, totalSolved = 0;
+    catKeys.forEach(cat => {
+      categories[cat].forEach(ch => {
+        totalChallenges++;
+        if (ch.solved) totalSolved++;
+      });
+    });
+    const pct = totalChallenges > 0 ? Math.round(totalSolved / totalChallenges * 100) : 0;
+
+    // 모든 카테고리 목록 (필터 버튼용)
+    const allCats = catKeys.map(c => c.toUpperCase()).sort();
+
+    // 난이도 계산 함수 (서버사이드)
+    function getDifficulty(pts) {
+      if (pts <= 200)  return { label: 'Easy',   cls: 'diff-easy' };
+      if (pts <= 500)  return { label: 'Medium', cls: 'diff-medium' };
+      if (pts <= 999)  return { label: 'Hard',   cls: 'diff-hard' };
+      return             { label: 'Insane', cls: 'diff-insane' };
+    }
+  %>
+
+  <%# 툴바 %>
+  <div class="toolbar" id="toolbar">
+    <%# 검색 %>
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input class="search-input" id="searchInput" type="search"
+             placeholder="문제 검색..." autocomplete="off" aria-label="문제 검색" />
+    </div>
+
+    <%# 난이도 필터 %>
+    <div class="filter-group" id="diffFilters" aria-label="난이도 필터">
+      <button class="filter-btn active" data-diff="all" type="button">전체</button>
+      <button class="filter-btn" data-diff="easy"   type="button">Easy</button>
+      <button class="filter-btn" data-diff="medium" type="button">Medium</button>
+      <button class="filter-btn" data-diff="hard"   type="button">Hard</button>
+      <button class="filter-btn" data-diff="insane" type="button">Insane</button>
+    </div>
+
+    <% if (user) { %>
+    <div class="filter-sep" aria-hidden="true"></div>
+    <%# 해결 여부 필터 %>
+    <div class="filter-group" id="solveFilters" aria-label="해결 여부">
+      <button class="filter-btn active" data-solve="all"     type="button">전체</button>
+      <button class="filter-btn" data-solve="unsolved" type="button">미해결</button>
+      <button class="filter-btn" data-solve="solved"   type="button">해결</button>
+    </div>
+    <% } %>
+  </div>
+
+  <%# 진행도 %>
+  <% if (user) { %>
+  <div class="progress-row">
+    <div class="progress-stat">
+      <strong><%= totalSolved %></strong> / <%= totalChallenges %> 해결
+    </div>
+    <div class="progress-bar-track">
+      <div class="progress-bar-fill" style="width:<%= pct %>%"></div>
+    </div>
+    <div class="progress-pct"><%= pct %>%</div>
+  </div>
+  <% } %>
+
+  <div id="noResults" class="no-results">검색 결과가 없습니다.</div>
+
+  <%# 카테고리별 문제 %>
+  <% catKeys.sort().forEach(cat => {
+    const solvedInCat = categories[cat].filter(c => c.solved).length;
+  %>
+  <div class="category-section" data-cat-section="<%= cat.toLowerCase() %>">
+    <div class="cat-hdr" data-cat="<%= cat %>">
+      <span class="cat-dot" data-cat="<%= cat %>"></span>
+      <span class="cat-name" data-cat="<%= cat %>"><%= cat %></span>
+      <span class="cat-count"><%= categories[cat].length %>문제</span>
+      <% if (user && solvedInCat > 0) { %>
+        <span class="cat-solved">✓ <%= solvedInCat %>/<%= categories[cat].length %></span>
+      <% } %>
+    </div>
+    <div class="challenge-grid">
+      <% categories[cat].forEach(ch => {
+        const diff = getDifficulty(ch.current_points);
+      %>
+      <a href="/challenges/<%= ch.id %>"
+         class="ch-card <%= ch.solved ? 'solved' : '' %>"
+         data-cat="<%= cat.toLowerCase() %>"
+         data-diff="<%= diff.cls.replace('diff-','') %>"
+         data-solved="<%= ch.solved ? '1' : '0' %>"
+         data-title="<%= (ch.title || '').toLowerCase().replace(/"/g,'&quot;') %>">
+        <% if (ch.solved) { %>
+          <span class="ch-solved-icon" aria-label="해결됨">✓</span>
+        <% } %>
+        <div class="ch-pts"><%= ch.current_points %></div>
+        <div class="ch-title"><%= ch.title %></div>
+        <div class="ch-footer">
+          <span class="ch-meta"><%= ch.solve_count %>명 해결</span>
+          <span class="diff-badge <%= diff.cls %>"><%= diff.label %></span>
+        </div>
+      </a>
+      <% }) %>
+    </div>
+  </div>
+  <% }) %>
+
+<% } %>
+
+<script>
+(function () {
+  /* ── 카테고리 색상 ── */
+  var CAT_COLORS = {
+    web:'var(--cat-web)', pwn:'var(--cat-pwn)',
+    crypto:'var(--cat-crypto)', cryptography:'var(--cat-crypto)',
+    forensic:'var(--cat-forensic)', forensics:'var(--cat-forensic)',
+    rev:'var(--cat-rev)', reverse:'var(--cat-rev)', reversing:'var(--cat-rev)',
+    misc:'var(--cat-misc)', osint:'var(--cat-osint)',
+    network:'var(--cat-network)', net:'var(--cat-network)',
+  };
+  document.querySelectorAll('[data-cat]').forEach(function (el) {
+    var c = (el.dataset.cat || '').toLowerCase();
+    var col = CAT_COLORS[c] || 'var(--cat-default)';
+    el.style.setProperty('--cat-color', col);
+  });
+
+  /* ── 검색 + 필터 로직 ── */
+  var searchInput  = document.getElementById('searchInput');
+  var diffFilters  = document.getElementById('diffFilters');
+  var solveFilters = document.getElementById('solveFilters');
+  var noResults    = document.getElementById('noResults');
+  var cards        = document.querySelectorAll('.ch-card');
+  var sections     = document.querySelectorAll('.category-section');
+
+  var state = { q: '', diff: 'all', solve: 'all' };
+
+  function applyFilters() {
+    var q       = state.q.trim().toLowerCase();
+    var diff    = state.diff;
+    var solve   = state.solve;
+    var visible = 0;
+
+    cards.forEach(function (card) {
+      var title    = (card.dataset.title || '');
+      var cardDiff = card.dataset.diff || '';
+      var solved   = card.dataset.solved;
+
+      var matchQ    = !q || title.indexOf(q) !== -1;
+      var matchDiff = diff === 'all' || cardDiff === diff;
+      var matchSolve = solve === 'all'
+        || (solve === 'solved'   && solved === '1')
+        || (solve === 'unsolved' && solved === '0');
+
+      var show = matchQ && matchDiff && matchSolve;
+      card.classList.toggle('filtered', !show);
+      if (show) visible++;
+    });
+
+    /* 카테고리 섹션 숨기기 (전체 카드가 hidden이면) */
+    sections.forEach(function (sec) {
+      var anyVisible = sec.querySelectorAll('.ch-card:not(.filtered)').length > 0;
+      sec.classList.toggle('hidden', !anyVisible);
+    });
+
+    noResults.classList.toggle('show', visible === 0);
+  }
+
+  /* 검색 */
+  if (searchInput) {
+    searchInput.addEventListener('input', function () {
+      state.q = this.value;
+      applyFilters();
+    });
+  }
+
+  /* 난이도 필터 */
+  if (diffFilters) {
+    diffFilters.addEventListener('click', function (e) {
+      var btn = e.target.closest('.filter-btn[data-diff]');
+      if (!btn) return;
+      diffFilters.querySelectorAll('.filter-btn').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      state.diff = btn.dataset.diff;
+      applyFilters();
+    });
+  }
+
+  /* 해결 여부 필터 */
+  if (solveFilters) {
+    solveFilters.addEventListener('click', function (e) {
+      var btn = e.target.closest('.filter-btn[data-solve]');
+      if (!btn) return;
+      solveFilters.querySelectorAll('.filter-btn').forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      state.solve = btn.dataset.solve;
+      applyFilters();
+    });
+  }
+})();
+</script>
+
+<%- include('../partials/footer') %>

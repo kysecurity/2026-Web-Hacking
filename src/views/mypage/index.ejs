@@ -1,0 +1,329 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+  .mypage-grid {
+    display:grid; grid-template-columns:300px 1fr; gap:1.5rem; align-items:start;
+  }
+  @media (max-width:800px) { .mypage-grid { grid-template-columns:1fr; } }
+
+  .section-card {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:10px; overflow:hidden; margin-bottom:1.25rem;
+  }
+  .section-header {
+    padding:.7rem 1.25rem; font-size:.78rem; font-weight:700;
+    text-transform:uppercase; letter-spacing:.06em; color:var(--muted);
+    border-bottom:1px solid var(--border); background:var(--bg);
+  }
+  .section-body { padding:1.25rem; }
+
+  /* 프로필 카드 */
+  .profile-avatar {
+    width:56px; height:56px; border-radius:50%;
+    background:rgba(88,166,255,.18); border:2px solid var(--accent);
+    display:flex; align-items:center; justify-content:center;
+    font-size:1.4rem; margin-bottom:.85rem;
+  }
+  .profile-username  { font-size:1.1rem; font-weight:700; margin-bottom:.1rem; }
+  .profile-nickname  { font-size:.85rem; color:var(--accent); margin-bottom:.55rem; }
+  .profile-role { font-size:.78rem; margin-bottom:.75rem; }
+  .profile-stat {
+    display:flex; justify-content:space-between;
+    font-size:.82rem; color:var(--muted); padding:.4rem 0;
+    border-bottom:1px solid var(--border);
+  }
+  .profile-stat:last-child { border-bottom:none; }
+  .profile-stat strong { color:var(--text); }
+
+  /* 폼 섹션 공통 */
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+  @media (max-width:600px) { .form-row { grid-template-columns:1fr; } }
+
+  .btn-save {
+    background:var(--accent); color:#0d1117; border:none;
+    padding:.55rem 1.2rem; border-radius:6px; font-size:.9rem;
+    font-weight:600; cursor:pointer; transition:opacity .15s;
+  }
+  .btn-save:hover { opacity:.85; }
+
+  .policy-hint { font-size:.75rem; color:var(--muted); margin-top:.25rem; }
+
+  .flash-success {
+    background:rgba(63,185,80,.1); border:1px solid rgba(63,185,80,.3);
+    border-radius:6px; padding:.55rem 1rem; font-size:.85rem;
+    color:var(--success); margin-bottom:1rem;
+  }
+
+  /* 복구코드 섹션 */
+  .rc-status {
+    display:flex; align-items:center; gap:.5rem;
+    font-size:.85rem; margin-bottom:1rem;
+  }
+  .rc-dot {
+    width:8px; height:8px; border-radius:50%; flex-shrink:0;
+  }
+  .rc-dot-ok  { background:var(--success); }
+  .rc-dot-none { background:var(--muted); }
+
+  .rc-warn {
+    background:rgba(227,179,65,.08); border:1px solid rgba(227,179,65,.25);
+    border-radius:8px; padding:.75rem 1rem; font-size:.8rem;
+    color:var(--warning); margin-bottom:1rem; line-height:1.7;
+  }
+  .rc-warn ul { margin:.3rem 0 0 1.1rem; }
+
+  /* 위험 구역 */
+  .danger-section { border-color:rgba(248,81,73,.25) !important; }
+  .danger-section .section-header { color:var(--danger); }
+</style>
+
+<div style="margin-bottom:1.5rem;">
+  <h1 style="font-size:1.4rem;font-weight:700;">&#128100; 마이페이지</h1>
+</div>
+
+<% if (pwSuccess) { %>
+  <div class="flash-success">&#10003; 비밀번호가 성공적으로 변경되었습니다.</div>
+<% } %>
+<% if (profileSuccess) { %>
+  <div class="flash-success">&#10003; 프로필이 업데이트되었습니다.</div>
+<% } %>
+<% if (nickSuccess) { %>
+  <div class="flash-success">&#10003; 닉네임이 변경되었습니다.</div>
+<% } %>
+
+<div class="mypage-grid">
+
+  <%/* ── 왼쪽: 계정 정보 카드 */%>
+  <div>
+    <div class="section-card">
+      <div class="section-header">계정 정보</div>
+      <div class="section-body">
+        <div class="profile-avatar">&#128100;</div>
+        <div class="profile-username"><%= profile.username %></div>
+        <% if (profile.nickname) { %>
+          <div class="profile-nickname">&#64;<%= profile.nickname %></div>
+        <% } %>
+        <div class="profile-role">
+          <% if (profile.role === 'admin') { %>
+            <span class="badge badge-admin">관리자</span>
+          <% } else if (profile.role === 'operator') { %>
+            <span class="badge badge-operator">운영진</span>
+          <% } else { %>
+            <span style="color:var(--muted);font-size:.8rem;">플레이어</span>
+          <% } %>
+        </div>
+        <div class="profile-stat">
+          <span>점수</span>
+          <strong style="color:var(--accent);"><%= (profile.score || 0).toLocaleString() %>pt</strong>
+        </div>
+        <% if (profile.email) { %>
+        <div class="profile-stat">
+          <span>이메일</span>
+          <strong><%= profile.email %></strong>
+        </div>
+        <% } %>
+        <% if (profile.phone_number) { %>
+        <div class="profile-stat">
+          <span>전화번호</span>
+          <strong>
+            <%
+              // 뒷자리 4자리만 표시
+              const ph = profile.phone_number;
+              const maskedPh = ph.length > 4 ? '*'.repeat(ph.length - 4) + ph.slice(-4) : '****';
+            %>
+            <%= maskedPh %>
+          </strong>
+        </div>
+        <% } %>
+        <div class="profile-stat">
+          <span>소속</span>
+          <strong><%= profile.affiliation || '—' %></strong>
+        </div>
+        <div class="profile-stat">
+          <span>국가</span>
+          <strong><%= profile.country || '—' %></strong>
+        </div>
+        <div class="profile-stat">
+          <span>가입일</span>
+          <strong><%= new Date(profile.created_at).toLocaleDateString('ko-KR') %></strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%/* ── 오른쪽: 수정 폼들 */%>
+  <div>
+
+    <%/* ── 닉네임 변경 */%>
+    <div class="section-card">
+      <div class="section-header">닉네임 변경</div>
+      <div class="section-body">
+        <form method="POST" action="/mypage/nickname">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <% if (nickError) { %>
+            <div class="alert alert-danger" style="margin-bottom:.75rem;"><%= nickError %></div>
+          <% } %>
+          <div class="form-group">
+            <label for="nickname">새 닉네임</label>
+            <input
+              id="nickname" name="nickname" type="text"
+              class="form-control" required minlength="2" maxlength="20"
+              value="<%= profile.nickname || '' %>"
+              placeholder="2~20자"
+              autocomplete="off"
+            >
+            <div class="policy-hint">2~20자 / 한글·영문·숫자·_ · - · 띄어쓰기 허용 (연속 공백 불가) / 예약어(admin, operator 등) 사용 불가</div>
+          </div>
+          <button type="submit" class="btn-save">닉네임 변경</button>
+        </form>
+      </div>
+    </div>
+
+    <%/* ── 프로필 수정 */%>
+    <div class="section-card">
+      <div class="section-header">프로필 수정</div>
+      <div class="section-body">
+        <form method="POST" action="/mypage/profile">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <% if (profileError) { %>
+            <div class="alert alert-danger" style="margin-bottom:.75rem;"><%= profileError %></div>
+          <% } %>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="affiliation">소속 / 학교</label>
+              <input
+                id="affiliation" name="affiliation" type="text"
+                class="form-control" maxlength="100"
+                value="<%= profile.affiliation || '' %>"
+                placeholder="예: 건양대학교"
+              >
+            </div>
+            <div class="form-group">
+              <label for="country">국가</label>
+              <input
+                id="country" name="country" type="text"
+                class="form-control" maxlength="60"
+                value="<%= profile.country || '' %>"
+                placeholder="예: Korea"
+              >
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="phone_number">전화번호 <span style="font-size:.75rem;color:var(--muted);">(아이디 찾기 · 비밀번호 재설정에 사용)</span></label>
+            <input
+              id="phone_number" name="phone_number" type="tel"
+              class="form-control" maxlength="20"
+              value="<%= profile.phone_number || '' %>"
+              placeholder="010-1234-5678"
+              autocomplete="tel"
+            >
+            <div class="policy-hint">하이픈 포함/제외 모두 가능합니다. 비워두면 삭제됩니다.</div>
+          </div>
+          <button type="submit" class="btn-save">저장</button>
+        </form>
+      </div>
+    </div>
+
+    <%/* ── 비밀번호 변경 */%>
+    <div class="section-card">
+      <div class="section-header">비밀번호 변경</div>
+      <div class="section-body">
+        <form method="POST" action="/mypage/password">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <% if (pwError) { %>
+            <div class="alert alert-danger" style="margin-bottom:.75rem;"><%= pwError %></div>
+          <% } %>
+          <div class="form-group">
+            <label for="currentPassword">현재 비밀번호</label>
+            <input
+              id="currentPassword" name="currentPassword" type="password"
+              class="form-control" required
+              autocomplete="current-password"
+            >
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="newPassword">새 비밀번호</label>
+              <input
+                id="newPassword" name="newPassword" type="password"
+                class="form-control" required
+                autocomplete="new-password"
+                placeholder="8~64자"
+              >
+              <div class="policy-hint">8~64자 / 대문자·소문자·숫자·특수문자 각 1개 이상</div>
+            </div>
+            <div class="form-group">
+              <label for="confirmPassword">새 비밀번호 확인</label>
+              <input
+                id="confirmPassword" name="confirmPassword" type="password"
+                class="form-control" required
+                autocomplete="new-password"
+              >
+            </div>
+          </div>
+          <button type="submit" class="btn-save">비밀번호 변경</button>
+        </form>
+      </div>
+    </div>
+
+    <%/* ── 복구코드 재발급 */%>
+    <div class="section-card danger-section">
+      <div class="section-header">복구코드 재발급</div>
+      <div class="section-body">
+
+        <!-- 현재 복구코드 상태 -->
+        <div class="rc-status">
+          <% if (profile.has_recovery_code) { %>
+            <span class="rc-dot rc-dot-ok"></span>
+            <span>복구코드 설정됨
+              <% if (profile.recovery_code_issued_at) { %>
+                <span style="color:var(--muted);font-size:.75rem;">
+                  (발급: <%= new Date(profile.recovery_code_issued_at).toLocaleDateString('ko-KR') %>)
+                </span>
+              <% } %>
+            </span>
+          <% } else { %>
+            <span class="rc-dot rc-dot-none"></span>
+            <span style="color:var(--muted);">복구코드 없음</span>
+          <% } %>
+        </div>
+
+        <!-- 경고 문구 -->
+        <div class="rc-warn">
+          <strong>&#9888; 주의사항</strong>
+          <ul>
+            <li>재발급 시 기존 복구코드는 <strong>즉시 무효화</strong>됩니다.</li>
+            <li>새 코드는 <strong>이 화면 이후 다시 볼 수 없습니다.</strong></li>
+            <li>안전한 곳에 반드시 저장해두세요.</li>
+            <li>분실 시 운영진 Discord 문의가 필요할 수 있습니다.</li>
+          </ul>
+        </div>
+
+        <% if (rcError) { %>
+          <div class="alert alert-danger" style="margin-bottom:.75rem;"><%= rcError %></div>
+        <% } %>
+
+        <form method="POST" action="/mypage/recovery-code"
+              onsubmit="return confirm('복구코드를 재발급하면 기존 코드는 즉시 사용 불가가 됩니다.\n새 코드가 화면에 한 번만 표시됩니다. 계속하시겠습니까?');">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="form-group">
+            <label for="currentPasswordRc">현재 비밀번호 확인</label>
+            <input
+              id="currentPasswordRc" name="currentPassword" type="password"
+              class="form-control" required
+              autocomplete="current-password"
+              placeholder="재발급 전 비밀번호로 본인 확인"
+            >
+          </div>
+          <button type="submit" class="btn-danger" style="padding:.55rem 1.2rem;font-size:.9rem;font-weight:600;cursor:pointer;">
+            복구코드 재발급
+          </button>
+        </form>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

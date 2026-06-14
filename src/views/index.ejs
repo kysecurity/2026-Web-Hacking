@@ -1,0 +1,336 @@
+<%- include('partials/header', { title, user }) %>
+
+<style>
+/* ── Hero ──────────────────────────────────────────────────── */
+.hero {
+  text-align: center;
+  padding: 3.5rem 1rem 2.5rem;
+}
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 1.1rem;
+  font-family: var(--font-mono);
+  animation: fadeInUp .5s ease both;
+}
+.hero-title {
+  font-family: var(--font-head);
+  font-size: clamp(2rem, 6vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: -.03em;
+  line-height: 1.15;
+  margin-bottom: .8rem;
+  color: var(--text);
+  animation: fadeInUp .55s ease both;
+  animation-delay: .07s;
+}
+html.light-mode .hero-title { color: var(--text); }
+.hero-sub {
+  font-size: 1rem;
+  color: var(--muted);
+  margin-bottom: 2.2rem;
+  max-width: 440px;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.65;
+  animation: fadeInUp .6s ease both;
+  animation-delay: .12s;
+}
+
+/* ── Stats ─────────────────────────────────────────────────── */
+.stats-grid {
+  display: flex;
+  justify-content: center;
+  gap: 1px;
+  flex-wrap: wrap;
+  margin-bottom: 2.2rem;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+  animation: fadeInUp .65s ease both;
+  animation-delay: .17s;
+}
+.stat-item {
+  flex: 1;
+  min-width: 120px;
+  background: var(--surface);
+  padding: 1.1rem .8rem .9rem;
+  text-align: center;
+  transition: background var(--trans);
+}
+.stat-item:hover { background: var(--surface2); }
+.stat-icon {
+  font-size: 1.1rem;
+  margin-bottom: .35rem;
+  opacity: .7;
+}
+.stat-num {
+  font-family: var(--font-mono);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: .3rem;
+  color: var(--text);
+}
+.stat-label {
+  font-size: .68rem;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-weight: 600;
+}
+
+/* ── CTA ────────────────────────────────────────────────────── */
+.cta-row {
+  display: flex;
+  gap: .75rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 3rem;
+  animation: fadeInUp .7s ease both;
+  animation-delay: .2s;
+}
+.cta-primary {
+  display: inline-flex; align-items: center; gap: .45rem;
+  background: var(--accent2);
+  color: #fff;
+  padding: .68rem 1.75rem;
+  border-radius: var(--radius);
+  font-weight: 600;
+  font-size: .93rem;
+  text-decoration: none;
+  transition: background var(--trans), transform var(--trans);
+}
+.cta-primary:hover { background: #3a8ae8; transform: translateY(-1px); color: #fff; }
+html.light-mode .cta-primary:hover { background: #0758ba; }
+.cta-secondary {
+  display: inline-flex; align-items: center; gap: .45rem;
+  background: transparent; color: var(--text2);
+  border: 1px solid var(--border2);
+  padding: .65rem 1.5rem;
+  border-radius: var(--radius); font-weight: 500; font-size: .93rem;
+  text-decoration: none;
+  transition: border-color var(--trans), color var(--trans);
+}
+.cta-secondary:hover { border-color: var(--accent2); color: var(--accent2); }
+
+/* ── Divider ── */
+.section-divider { border: none; border-top: 1px solid var(--border); margin: 0 0 2.25rem; }
+
+/* ── Section label ──────────────────────────────────────────── */
+.section-title {
+  font-size: .8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: var(--muted);
+  margin-bottom: 1.1rem;
+}
+
+/* ── Feature cards ─────────────────────────────────────────── */
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: .85rem;
+  margin-bottom: 2.25rem;
+}
+.feature-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem 1.35rem;
+  text-decoration: none; color: inherit;
+  transition: border-color var(--trans), background var(--trans);
+  display: block;
+}
+.feature-card:hover {
+  border-color: var(--border2);
+  background: var(--surface2);
+  color: inherit;
+}
+.feature-icon-wrap {
+  width: 38px; height: 38px;
+  border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+  margin-bottom: .9rem;
+  background: var(--surface2);
+  border: 1px solid var(--border2);
+}
+.feature-title { font-size: .92rem; font-weight: 700; margin-bottom: .35rem; color: var(--text); }
+.feature-desc  { font-size: .8rem; color: var(--muted); line-height: 1.6; }
+
+/* ── Status banners ─────────────────────────────────────────── */
+.status-banner {
+  border-radius: var(--radius-lg);
+  padding: .9rem 1.25rem;
+  margin-bottom: 1.75rem;
+  display: flex; align-items: flex-start; gap: .75rem;
+  font-size: .875rem; border: 1px solid transparent;
+}
+.status-banner-pending { background: rgba(var(--warning-rgb),.07); border-color: rgba(var(--warning-rgb),.22); color: var(--warning); }
+.status-banner-ended   { background: rgba(var(--danger-rgb),.07);  border-color: rgba(var(--danger-rgb),.2);  color: var(--danger);  }
+
+/* ── Join card ─────────────────────────────────────────────── */
+.join-card {
+  text-align: center;
+  padding: 2rem 1.5rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  margin-bottom: 2rem;
+}
+.join-card h2 { font-family: var(--font-head); font-size: 1.2rem; font-weight: 700; margin-bottom: .45rem; }
+.join-card p  { color: var(--muted); font-size: .88rem; margin-bottom: 1.25rem; }
+
+@media (max-width: 560px) {
+  .hero { padding: 2.5rem .75rem 2rem; }
+  .stat-num { font-size: 1.45rem; }
+  .cta-row { gap: .6rem; }
+}
+</style>
+
+<%# Hero %>
+<div class="hero">
+  <div class="hero-eyebrow">
+    건양대학교 스마트보안학과
+  </div>
+  <h1 class="hero-title">K-CTF</h1>
+  <p class="hero-sub">보안의 즐거움을 경험하라 — Capture The Flag</p>
+
+  <% if (stats) { %>
+  <div class="stats-grid">
+    <div class="stat-item">
+      <div class="stat-icon">📋</div>
+      <div class="stat-num" data-target="<%= stats.challenges %>">0</div>
+      <div class="stat-label">출제된 문제</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-icon">👤</div>
+      <div class="stat-num" data-target="<%= stats.players %>">0</div>
+      <div class="stat-label">등록 참가자</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-icon">✔</div>
+      <div class="stat-num" data-target="<%= stats.solves %>">0</div>
+      <div class="stat-label">총 풀이 수</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-icon">🏅</div>
+      <div class="stat-num" data-target="<%= stats.teams %>">0</div>
+      <div class="stat-label">참가 팀</div>
+    </div>
+  </div>
+  <% } %>
+
+  <div class="cta-row">
+    <a href="/challenges" class="cta-primary">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+      문제 풀기
+    </a>
+    <a href="/scoreboard" class="cta-secondary">스코어보드</a>
+    <% if (!user) { %>
+    <a href="/auth/register" class="cta-secondary">회원가입</a>
+    <% } %>
+  </div>
+</div>
+
+<hr class="section-divider">
+
+<%# CTF 상태 %>
+<% const _ctf = (typeof ctfState !== 'undefined' ? ctfState : null); %>
+<% if (_ctf && _ctf.state === 'pending') { %>
+<div class="status-banner status-banner-pending" role="status">
+  <span>⏳</span>
+  <div><strong>대회 준비 중</strong> — 관리자가 CTF를 시작하면 모든 문제가 공개됩니다.</div>
+</div>
+<% } else if (_ctf && _ctf.state === 'ended') { %>
+<div class="status-banner status-banner-ended" role="status">
+  <span>🏁</span>
+  <div>
+    <strong>대회가 종료되었습니다.</strong>
+    <% if (_ctf.endAt) { %> · <%= new Date(_ctf.endAt).toLocaleString('ko-KR') %><% } %>
+  </div>
+</div>
+<% } %>
+
+<%# Feature cards %>
+<div class="section-title">플랫폼 기능</div>
+<div class="features">
+  <a href="/challenges" class="feature-card">
+    <div class="feature-icon-wrap">💡</div>
+    <div class="feature-title">문제</div>
+    <div class="feature-desc">Web, Pwn, Crypto, Forensic 등 다양한 분야의 보안 문제를 풀어보세요.</div>
+  </a>
+  <a href="/teams" class="feature-card">
+    <div class="feature-icon-wrap">👥</div>
+    <div class="feature-title">팀</div>
+    <div class="feature-desc">팀을 만들거나 초대코드로 합류하여 팀원과 함께 문제를 해결하세요.</div>
+  </a>
+  <a href="/scoreboard" class="feature-card">
+    <div class="feature-icon-wrap">🏆</div>
+    <div class="feature-title">스코어보드</div>
+    <div class="feature-desc">실시간 순위와 점수 변화 그래프로 대회 현황을 확인하세요.</div>
+  </a>
+  <a href="/writeups" class="feature-card">
+    <div class="feature-icon-wrap">📝</div>
+    <div class="feature-title">Write-up</div>
+    <div class="feature-desc">문제 풀이 과정을 공유하고 다른 참가자의 풀이를 통해 배워보세요.</div>
+  </a>
+</div>
+
+<%# 비로그인 유도 %>
+<% if (!user) { %>
+<div class="join-card">
+  <h2>지금 시작하세요</h2>
+  <p>계정을 만들고 CTF에 참가하여 실력을 키워보세요.</p>
+  <div style="display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap;">
+    <a href="/auth/register" class="cta-primary">무료 회원가입</a>
+    <a href="/auth/login" class="cta-secondary">로그인</a>
+  </div>
+</div>
+<% } %>
+
+<%# Count-up animation %>
+<script>
+(function () {
+  var nums = document.querySelectorAll('.stat-num[data-target]');
+  if (!nums.length) return;
+  var done = false;
+  function run() {
+    if (done) return; done = true;
+    nums.forEach(function (el) {
+      var target = parseInt(el.dataset.target, 10) || 0;
+      if (!target) { el.textContent = '0'; return; }
+      var start = performance.now();
+      var dur = 800;
+      function tick(now) {
+        var p = Math.min((now - start) / dur, 1);
+        var ease = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(ease * target);
+        if (p < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    });
+  }
+  var grid = document.querySelector('.stats-grid');
+  if (grid && 'IntersectionObserver' in window) {
+    var obs = new IntersectionObserver(function (es) {
+      if (es[0].isIntersecting) { run(); obs.disconnect(); }
+    }, { threshold: 0.3 });
+    obs.observe(grid);
+  } else { run(); }
+})();
+</script>
+
+<%- include('partials/footer') %>

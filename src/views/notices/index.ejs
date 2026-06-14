@@ -1,0 +1,298 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+.notices-wrap { max-width: 760px; margin: 0 auto; }
+
+/* ── 페이지 헤더 ─────────────────────────────────────────── */
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.5rem; gap: 1rem;
+}
+.page-header h1 { font-size: 1.45rem; font-weight: 700; font-family: var(--font-head); letter-spacing: -.02em; }
+.btn-write {
+  display: inline-flex; align-items: center; gap: .3rem;
+  padding: .38rem .95rem; border-radius: var(--radius);
+  font-size: .82rem; font-weight: 600; text-decoration: none;
+  background: var(--accent2); color: #fff; border: none;
+  cursor: pointer; flex-shrink: 0;
+  transition: background var(--trans);
+}
+.btn-write:hover { background: #3a8ae8; color: #fff; }
+html.light-mode .btn-write:hover { background: #0758ba; }
+
+/* ── 섹션 구분 ──────────────────────────────────────────── */
+.section-hdr {
+  display: flex; align-items: center; gap: .55rem;
+  margin-bottom: .85rem;
+  font-size: .7rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .1em; color: var(--muted); font-family: var(--font-mono);
+}
+.section-hdr-icon { font-size: .9rem; }
+.pinned-section { margin-bottom: 2rem; }
+
+/* ── 공지 카드 ──────────────────────────────────────────── */
+.notice-card {
+  display: flex;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  margin-bottom: .6rem;
+  cursor: pointer;
+  transition: border-color var(--trans), background var(--trans);
+  text-decoration: none;
+  color: inherit;
+}
+.notice-card:last-child { margin-bottom: 0; }
+.notice-card:hover { border-color: var(--border2); background: var(--surface2); color: inherit; }
+
+/* 좌측 인디케이터 바 */
+.notice-indicator {
+  width: 3px;
+  flex-shrink: 0;
+  background: var(--border2);
+}
+.notice-card.is-pinned .notice-indicator { background: var(--accent2); }
+.notice-card.is-new    .notice-indicator { background: var(--accent); }
+
+.notice-body { flex: 1; padding: 1rem 1.2rem; min-width: 0; }
+
+/* 상단 행: 카테고리 뱃지 + 제목 */
+.notice-top {
+  display: flex; align-items: flex-start; gap: .6rem;
+  margin-bottom: .35rem; flex-wrap: wrap;
+}
+.notice-cat-badge {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: .62rem; font-weight: 700; letter-spacing: .04em;
+  padding: .1rem .42rem; border-radius: var(--radius-xs);
+  text-transform: uppercase; margin-top: .08rem;
+  white-space: nowrap;
+}
+.cat-notice  { background: rgba(var(--accent2-rgb),.1);   color: var(--accent2);  border: 1px solid rgba(var(--accent2-rgb),.22); }
+.cat-update  { background: rgba(var(--success-rgb),.1);   color: var(--success);  border: 1px solid rgba(var(--success-rgb),.22); }
+.cat-event   { background: rgba(var(--purple-rgb),.1);    color: var(--purple);   border: 1px solid rgba(var(--purple-rgb),.22); }
+.cat-warning { background: rgba(var(--warning-rgb),.1);   color: var(--warning);  border: 1px solid rgba(var(--warning-rgb),.22); }
+
+.notice-title {
+  font-size: .98rem; font-weight: 700; color: var(--text); line-height: 1.4; flex: 1;
+}
+.notice-card:hover .notice-title { color: var(--text); }
+
+/* 메타정보 행 */
+.notice-meta {
+  display: flex; align-items: center; gap: .35rem; flex-wrap: wrap;
+  font-size: .765rem; color: var(--muted);
+  margin-bottom: .6rem;
+}
+.notice-meta .sep { opacity: .3; }
+
+/* 내용 미리보기 */
+.notice-excerpt {
+  font-size: .855rem; color: var(--muted); line-height: 1.7;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden; word-break: break-word; white-space: pre-line;
+  margin-bottom: .75rem;
+}
+.notice-card:hover .notice-excerpt { color: var(--text2); }
+
+/* 액션 바 */
+.notice-actions {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: .4rem;
+  padding-top: .65rem;
+  border-top: 1px solid var(--border);
+}
+.notice-more {
+  font-size: .78rem; color: var(--accent2); text-decoration: none; font-weight: 500;
+  transition: color var(--trans);
+}
+.notice-more:hover { color: var(--text); }
+.notice-ops { display: flex; gap: .65rem; align-items: center; margin-left: auto; }
+.notice-ops a, .notice-ops button {
+  font-size: .77rem; background: none; border: none; cursor: pointer;
+  padding: 0; font-family: inherit; text-decoration: none;
+  color: var(--muted); transition: color var(--trans);
+}
+.notice-ops a:hover { color: var(--text); }
+.notice-ops button:hover { color: var(--danger); }
+
+/* 핀 + NEW 뱃지 */
+.nbadge-pin {
+  font-size: .62rem; font-weight: 700; font-family: var(--font-mono);
+  padding: .09rem .38rem; border-radius: var(--radius-xs);
+  background: rgba(var(--accent2-rgb),.1); color: var(--accent2);
+  border: 1px solid rgba(var(--accent2-rgb),.22); white-space: nowrap;
+}
+.nbadge-new {
+  font-size: .62rem; font-weight: 700; font-family: var(--font-mono);
+  padding: .09rem .38rem; border-radius: var(--radius-xs);
+  background: rgba(var(--success-rgb),.1); color: var(--success);
+  border: 1px solid rgba(var(--success-rgb),.22); white-space: nowrap;
+}
+
+/* 빈 상태 */
+.empty-hint { color: var(--muted); text-align: center; padding: 4rem 0; font-size: .92rem; }
+
+@media (max-width: 520px) {
+  .notice-body { padding: .85rem .95rem; }
+  .notice-title { font-size: .92rem; }
+  .notice-actions { flex-direction: column; align-items: flex-start; }
+  .notice-ops { margin-left: 0; }
+}
+</style>
+
+<%
+  const pinned = notices.filter(n => n.is_pinned);
+  const normal = notices.filter(n => !n.is_pinned);
+  const NEW_MS = 3 * 24 * 60 * 60 * 1000;  // 3일 이내
+  function isNew(d) { return Date.now() - new Date(d).getTime() < NEW_MS; }
+
+  // 제목 기반 카테고리 heuristic
+  function getCat(title) {
+    var t = (title || '').toLowerCase();
+    if (/업데이트|수정|변경|패치|fix|update/.test(t))   return { label: '업데이트', cls: 'cat-update' };
+    if (/이벤트|대회|참가|event|contest/.test(t))       return { label: '이벤트',   cls: 'cat-event' };
+    if (/주의|경고|긴급|warn|urgent|alert/.test(t))     return { label: '주의',     cls: 'cat-warning' };
+    return { label: '공지', cls: 'cat-notice' };
+  }
+
+  // 상대 시간
+  function relTime(d) {
+    var diff = Date.now() - new Date(d).getTime();
+    var m = Math.floor(diff / 60000);
+    if (m < 1)   return '방금 전';
+    if (m < 60)  return m + '분 전';
+    var h = Math.floor(m / 60);
+    if (h < 24)  return h + '시간 전';
+    var days = Math.floor(h / 24);
+    if (days < 30) return days + '일 전';
+    var mon = Math.floor(days / 30);
+    if (mon < 12) return mon + '개월 전';
+    return Math.floor(mon / 12) + '년 전';
+  }
+%>
+
+<div class="notices-wrap">
+  <div class="page-header">
+    <h1>공지사항</h1>
+    <% if (user && (user.role === 'operator' || user.role === 'admin')) { %>
+      <a href="/notices/new" class="btn-write">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19 11H13V5h-2v6H5v2h6v6h2v-6h6z"/></svg>
+        공지 작성
+      </a>
+    <% } %>
+  </div>
+
+  <% if (notices.length === 0) { %>
+    <div class="empty-hint">등록된 공지사항이 없습니다.</div>
+  <% } else { %>
+
+    <%# 고정 공지 %>
+    <% if (pinned.length > 0) { %>
+    <div class="pinned-section">
+      <div class="section-hdr">
+        <span class="section-hdr-icon">📌</span>고정 공지
+      </div>
+      <% pinned.forEach(function(n) {
+        var cat = getCat(n.title);
+        var newFlag = isNew(n.created_at);
+      %>
+      <a href="/notices/<%= n.id %>"
+         class="notice-card is-pinned <%= newFlag ? 'is-new' : '' %>">
+        <div class="notice-indicator"></div>
+        <div class="notice-body">
+          <div class="notice-top">
+            <span class="notice-cat-badge <%= cat.cls %>"><%= cat.label %></span>
+            <span class="notice-title"><%= n.title %></span>
+            <div style="display:flex;gap:.3rem;flex-shrink:0;">
+              <span class="nbadge-pin">고정</span>
+              <% if (newFlag) { %><span class="nbadge-new">NEW</span><% } %>
+            </div>
+          </div>
+          <div class="notice-meta">
+            <span><%= n.author %></span>
+            <span class="sep">·</span>
+            <span title="<%= new Date(n.created_at).toLocaleString('ko-KR') %>"><%= relTime(n.created_at) %></span>
+            <% if (n.updated_at && new Date(n.updated_at) - new Date(n.created_at) > 5000) { %>
+              <span class="sep">·</span><span>수정됨</span>
+            <% } %>
+          </div>
+          <% if (n.content) { %>
+          <div class="notice-excerpt"><%= n.content %></div>
+          <% } %>
+          <div class="notice-actions" onclick="event.preventDefault();event.stopPropagation();">
+            <a href="/notices/<%= n.id %>" class="notice-more">자세히 보기</a>
+            <% if (user && (user.role === 'operator' || user.role === 'admin')) { %>
+            <div class="notice-ops">
+              <a href="/notices/<%= n.id %>/edit">수정</a>
+              <form action="/notices/<%= n.id %>/delete" method="POST" style="margin:0"
+                    onsubmit="return confirm('이 공지사항을 삭제하시겠습니까?')">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit">삭제</button>
+              </form>
+            </div>
+            <% } %>
+          </div>
+        </div>
+      </a>
+      <% }); %>
+    </div>
+    <% } %>
+
+    <%# 일반 공지 %>
+    <% if (normal.length > 0) { %>
+    <div class="normal-section">
+      <% if (pinned.length > 0) { %>
+        <div class="section-hdr">일반 공지</div>
+      <% } %>
+      <% normal.forEach(function(n) {
+        var cat = getCat(n.title);
+        var newFlag = isNew(n.created_at);
+      %>
+      <a href="/notices/<%= n.id %>"
+         class="notice-card <%= newFlag ? 'is-new' : '' %>">
+        <div class="notice-indicator"></div>
+        <div class="notice-body">
+          <div class="notice-top">
+            <span class="notice-cat-badge <%= cat.cls %>"><%= cat.label %></span>
+            <span class="notice-title"><%= n.title %></span>
+            <% if (newFlag) { %>
+              <span class="nbadge-new" style="flex-shrink:0;">NEW</span>
+            <% } %>
+          </div>
+          <div class="notice-meta">
+            <span><%= n.author %></span>
+            <span class="sep">·</span>
+            <span title="<%= new Date(n.created_at).toLocaleString('ko-KR') %>"><%= relTime(n.created_at) %></span>
+            <% if (n.updated_at && new Date(n.updated_at) - new Date(n.created_at) > 5000) { %>
+              <span class="sep">·</span><span>수정됨</span>
+            <% } %>
+          </div>
+          <% if (n.content) { %>
+          <div class="notice-excerpt"><%= n.content %></div>
+          <% } %>
+          <div class="notice-actions" onclick="event.preventDefault();event.stopPropagation();">
+            <a href="/notices/<%= n.id %>" class="notice-more">자세히 보기</a>
+            <% if (user && (user.role === 'operator' || user.role === 'admin')) { %>
+            <div class="notice-ops">
+              <a href="/notices/<%= n.id %>/edit">수정</a>
+              <form action="/notices/<%= n.id %>/delete" method="POST" style="margin:0"
+                    onsubmit="return confirm('이 공지사항을 삭제하시겠습니까?')">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit">삭제</button>
+              </form>
+            </div>
+            <% } %>
+          </div>
+        </div>
+      </a>
+      <% }); %>
+    </div>
+    <% } %>
+
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,282 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+  .manage-grid { display:grid; grid-template-columns:340px 1fr; gap:1.5rem; align-items:start; }
+  @media(max-width:900px) { .manage-grid { grid-template-columns:1fr; } }
+
+  .section-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-bottom:1.25rem; }
+  .section-header {
+    padding:.7rem 1.25rem; font-size:.78rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:.06em; color:var(--muted); border-bottom:1px solid var(--border); background:var(--bg);
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .section-body { padding:1.25rem; }
+
+  /* 팀 정보 */
+  .team-title { font-size:1.3rem; font-weight:700; color:var(--accent); margin-bottom:.4rem; }
+  .team-score { font-size:1.5rem; font-weight:700; color:var(--text); }
+  .team-score span { font-size:.85rem; color:var(--muted); font-weight:400; }
+  .team-stat-row { display:flex; justify-content:space-between; font-size:.85rem; color:var(--muted); padding:.4rem 0; border-bottom:1px solid var(--border); }
+  .team-stat-row:last-child { border-bottom:none; }
+  .team-stat-row strong { color:var(--text); }
+
+  /* 팀원 목록 */
+  .member-row {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:.6rem 0; border-bottom:1px solid var(--border);
+  }
+  .member-row:last-child { border-bottom:none; }
+  .member-info { display:flex; align-items:center; gap:.6rem; }
+  .member-avatar {
+    width:32px; height:32px; border-radius:50%; background:rgba(88,166,255,.15);
+    display:flex; align-items:center; justify-content:center; font-size:.9rem; flex-shrink:0;
+  }
+  .member-name { font-size:.9rem; font-weight:500; }
+  .member-sub  { font-size:.75rem; color:var(--muted); }
+  .owner-crown { color:var(--warning); margin-right:.3rem; }
+
+  .role-badge {
+    display:inline-block; font-size:.68rem; font-weight:700; padding:.1rem .4rem;
+    border-radius:4px; margin-left:.35rem; vertical-align:middle;
+  }
+  .role-owner  { background:rgba(227,179,65,.15); color:var(--warning); border:1px solid rgba(227,179,65,.3); }
+  .role-member { background:rgba(139,148,158,.1);  color:var(--muted);   border:1px solid var(--border); }
+
+  /* 초대코드 */
+  .code-row {
+    display:flex; align-items:center; justify-content:space-between; gap:.5rem;
+    padding:.6rem .8rem; border-radius:6px; background:var(--bg); border:1px solid var(--border);
+    margin-bottom:.5rem;
+  }
+  .code-value {
+    font-family:'Courier New',monospace; font-size:.95rem; font-weight:600;
+    color:var(--accent); letter-spacing:.05em; flex:1; word-break:break-all;
+  }
+  .code-meta { font-size:.72rem; color:var(--muted); white-space:nowrap; }
+  .code-inactive { opacity:.5; }
+
+  /* 풀이 목록 */
+  .solve-row {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:.55rem 0; border-bottom:1px solid var(--border); font-size:.875rem;
+  }
+  .solve-row:last-child { border-bottom:none; }
+  .cat-badge {
+    display:inline-block; font-size:.7rem; padding:.15rem .45rem;
+    border-radius:4px; background:rgba(88,166,255,.12); color:var(--accent);
+    border:1px solid rgba(88,166,255,.2); margin-right:.4rem; white-space:nowrap;
+  }
+  .solve-score { color:var(--success); font-weight:600; white-space:nowrap; }
+
+  .danger-zone { border-color:rgba(248,81,73,.3) !important; }
+  .danger-zone .section-header { color:var(--danger); border-color:rgba(248,81,73,.2) !important; }
+</style>
+
+<div style="margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;">
+  <h1 style="font-size:1.4rem;font-weight:700;">&#128101; 팀 관리</h1>
+  <a href="/teams" style="font-size:.875rem;color:var(--muted);">&#8592; 팀 목록으로</a>
+</div>
+
+<% if (error) { %>
+  <div class="alert alert-danger"><%= error %></div>
+<% } %>
+<% if (success) { %>
+  <div class="alert alert-success"><%= success %></div>
+<% } %>
+
+<div class="manage-grid">
+
+  <!-- ── 왼쪽 컬럼 ─────────────────────────────────────────── -->
+  <div>
+
+    <!-- 팀 정보 -->
+    <div class="section-card">
+      <div class="section-header">팀 정보</div>
+      <div class="section-body">
+        <div class="team-title">&#128101; <%= team.name %></div>
+        <div class="team-score">
+          <%= (team.score || 0).toLocaleString() %><span> 점</span>
+        </div>
+        <% if (team.description) { %>
+          <p style="font-size:.85rem;color:var(--muted);margin:.6rem 0;"><%= team.description %></p>
+        <% } %>
+        <div style="margin-top:.85rem;">
+          <div class="team-stat-row">
+            <span>인원</span>
+            <strong><%= members.length %> / <%= team.max_members %>명</strong>
+          </div>
+          <div class="team-stat-row">
+            <span>해결 문제</span>
+            <strong><%= solves.length %>개</strong>
+          </div>
+          <div class="team-stat-row">
+            <span>생성일</span>
+            <strong><%= new Date(team.created_at).toLocaleDateString('ko-KR') %></strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 팀원 목록 -->
+    <div class="section-card">
+      <div class="section-header">팀원</div>
+      <div class="section-body">
+        <% for (const m of members) { %>
+          <div class="member-row">
+            <div class="member-info">
+              <div class="member-avatar">
+                <%- m.role === 'owner' ? '&#128081;' : '&#128100;' %>
+              </div>
+              <div>
+                <div class="member-name">
+                  <%= m.nickname || m.username %>
+                  <span class="role-badge <%= m.role === 'owner' ? 'role-owner' : 'role-member' %>">
+                    <%= m.role === 'owner' ? '팀장' : '팀원' %>
+                  </span>
+                </div>
+                <div class="member-sub">
+                  @<%= m.username %> · 가입 <%= new Date(m.joined_at).toLocaleDateString('ko-KR') %>
+                </div>
+              </div>
+            </div>
+            <% if (isOwner && m.user_id !== user.id && m.role === 'member') { %>
+              <form method="POST" action="/teams/kick" class="kick-form" data-member="<%= m.nickname || m.username %>">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <input type="hidden" name="target_user_id" value="<%= m.user_id || m.id %>">
+                <button type="submit" class="btn-danger" style="font-size:.78rem;padding:.3rem .65rem;">추방</button>
+              </form>
+            <% } %>
+          </div>
+        <% } %>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── 오른쪽 컬럼 ─────────────────────────────────────────── -->
+  <div>
+
+    <!-- 초대코드 관리 (팀장만) -->
+    <% if (isOwner) { %>
+    <div class="section-card">
+      <div class="section-header">
+        <span>초대코드</span>
+        <form method="POST" action="/teams/invite-code" style="display:inline;">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <select name="expires_hours" style="font-size:.75rem;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:.2rem .4rem;margin-right:.4rem;">
+            <option value="">만료 없음</option>
+            <option value="1">1시간</option>
+            <option value="6">6시간</option>
+            <option value="24">24시간</option>
+            <option value="72">3일</option>
+          </select>
+          <select name="max_uses" style="font-size:.75rem;background:var(--bg);border:1px solid var(--border);color:var(--text);border-radius:4px;padding:.2rem .4rem;margin-right:.4rem;">
+            <option value="">무제한</option>
+            <option value="1">1회</option>
+            <option value="5">5회</option>
+            <option value="10">10회</option>
+          </select>
+          <button type="submit" class="btn-secondary" style="font-size:.78rem;padding:.3rem .7rem;">+ 새 코드</button>
+        </form>
+      </div>
+      <div class="section-body">
+        <% if (inviteCodes.length === 0) { %>
+          <p class="text-muted" style="font-size:.875rem;">아직 생성된 초대코드가 없습니다.</p>
+        <% } else { %>
+          <% for (const c of inviteCodes) { %>
+            <div class="code-row <%= c.is_active ? '' : 'code-inactive' %>">
+              <div>
+                <div class="code-value"><%= c.code_plain %></div>
+                <div class="code-meta">
+                  사용: <%= c.used_count %><%= c.max_uses ? '/' + c.max_uses : '' %>회
+                  <% if (c.expires_at) { %>
+                    · 만료: <%= new Date(c.expires_at).toLocaleString('ko-KR') %>
+                  <% } else { %>
+                    · 만료 없음
+                  <% } %>
+                  <%= c.is_active ? '' : '· [비활성]' %>
+                </div>
+              </div>
+              <div style="display:flex;gap:.4rem;flex-shrink:0;">
+                <% if (c.is_active) { %>
+                  <button class="btn-secondary copy-code-btn" data-code="<%= c.code_plain %>" style="font-size:.78rem;padding:.3rem .65rem;">복사</button>
+                  <form method="POST" action="/teams/invite-code/<%= c.id %>/deactivate">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <button type="submit" class="btn-danger" style="font-size:.78rem;padding:.3rem .65rem;">폐기</button>
+                  </form>
+                <% } %>
+              </div>
+            </div>
+          <% } %>
+        <% } %>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- 최근 풀이 목록 -->
+    <div class="section-card">
+      <div class="section-header">팀 풀이 기록 (<%= solves.length %>)</div>
+      <div class="section-body">
+        <% if (solves.length === 0) { %>
+          <p class="text-muted" style="font-size:.875rem;">아직 해결한 문제가 없습니다.</p>
+        <% } else { %>
+          <% for (const s of solves) { %>
+            <div class="solve-row">
+              <div>
+                <span class="cat-badge"><%= s.category %></span>
+                <span style="font-weight:500;"><%= s.challenge_title %></span>
+                <div style="font-size:.75rem;color:var(--muted);margin-top:.2rem;">
+                  <%= s.solver_nickname || s.solver_username || '알 수 없음' %> ·
+                  <%= new Date(s.solved_at).toLocaleString('ko-KR') %>
+                </div>
+              </div>
+              <span class="solve-score">+<%= s.awarded_score %></span>
+            </div>
+          <% } %>
+        <% } %>
+      </div>
+    </div>
+
+    <!-- 탈퇴 / 해체 -->
+    <div class="section-card">
+      <div class="section-header">탈퇴 / 해체</div>
+      <div class="section-body" style="display:flex;gap:.75rem;flex-wrap:wrap;">
+        <!-- 팀 탈퇴 -->
+        <form id="leaveForm" method="POST" action="/teams/leave" style="display:none;">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        </form>
+        <button type="button" class="btn-danger" id="leaveBtn">팀 탈퇴</button>
+        <!-- 팀 해체 (팀장만) -->
+        <% if (isOwner) { %>
+          <form id="dissolveForm" method="POST" action="/teams/dissolve" style="display:none;">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          </form>
+          <button type="button" class="btn-danger" id="dissolveBtn">팀 해체</button>
+        <% } %>
+      </div>
+      <p style="font-size:.78rem;color:var(--muted);margin-top:.75rem;">
+        팀 해체 시 모든 팀원이 제거됩니다. 점수 기록은 보존됩니다.
+      </p>
+    </div>
+
+  </div>
+</div>
+
+<!-- 탈퇴 / 해체 확인 모달 -->
+<div id="teamActionModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.65);backdrop-filter:blur(3px);align-items:center;justify-content:center;">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.75rem;max-width:400px;width:90%;box-shadow:0 16px 48px rgba(0,0,0,.45);">
+    <div style="font-size:1.05rem;font-weight:700;margin-bottom:.6rem;" id="tamTitle"></div>
+    <p id="tamDesc" style="font-size:.85rem;color:var(--muted);line-height:1.6;margin-bottom:1.4rem;"></p>
+    <div id="tamCountdown" style="display:none;text-align:center;padding:.5rem;margin-bottom:1rem;background:rgba(248,81,73,.08);border-radius:6px;font-size:.85rem;color:var(--danger);font-weight:600;">
+      <span id="tamSec">3</span>초 후 버튼이 활성화됩니다
+    </div>
+    <div style="display:flex;gap:.65rem;justify-content:flex-end;">
+      <button type="button" id="tamCancel" style="background:var(--surface);border:1px solid var(--border);color:var(--text);padding:.5rem 1.1rem;border-radius:7px;font-size:.88rem;cursor:pointer;">취소</button>
+      <button type="button" id="tamConfirm" class="btn-danger" disabled style="padding:.5rem 1.2rem;font-size:.88rem;font-weight:700;">확인</button>
+    </div>
+  </div>
+</div>
+
+<script src="/public/js/team-manage.js"></script>
+
+<%- include('../partials/footer') %>
