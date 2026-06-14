@@ -1,0 +1,19 @@
+=== RSA Partial Key Exposure (Coppersmith) ===
+n  = 1000000016000000063
+e  = 65537
+c  = 992325429804387857
+
+Partial knowledge of p:
+  p ≈ 999981056 + x   (upper 15 bits are known)
+
+Known high bits of p: 0x3b9a8000
+Remaining unknown: lower 15 bits
+
+Attack (Coppersmith / LLL):
+  Define f(x) = p_high + x (mod p)
+  Find small root x of f(x) ≡ 0 (mod p) using LLL lattice reduction.
+
+  Hint for small RSA: just try brute force on the unknown bits!
+  p is only 30 bits — lower half is only 15 bits.
+
+Once you recover p, factor n = p*q and decrypt c.

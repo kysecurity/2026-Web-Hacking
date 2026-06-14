@@ -1,0 +1,11 @@
+=== VIGENERE ENCRYPTED ===
+Key length: 7 characters
+Key hint: 한국의 한 대학교 이름 (영문)
+
+Dvvq mrycotc wny obppyczor hqiam k qyysfomoy noyekzcfaokdwp aicnof.
+Gfe xki wf rhr tkar mf bab iagvrxcwgw.
+SRIBSG: DLNM{f1u3a3p3_c1cn3b_y3l_p3c0i3x3n}
+Ubmd yamy openqsbt rhvy mwcfee!
+
+
+Frequency analysis or Kasiski examination will help you find the key length.

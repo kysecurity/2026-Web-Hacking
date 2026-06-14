@@ -1,0 +1,43 @@
+# ============================================================
+# 건양대학교 CTF 플랫폼 — Prometheus (Docker 버전)
+# Docker Compose 서비스명으로 타겟 지정
+# ============================================================
+
+global:
+  scrape_interval:     15s
+  evaluation_interval: 15s
+  scrape_timeout:      10s
+  external_labels:
+    environment: 'production'
+    platform:    'konyang-ctf'
+
+rule_files:
+  - "/etc/prometheus/rules/ctf_alerts.yml"
+
+scrape_configs:
+
+  # ── CTF Node.js 앱 ────────────────────────────────────────
+  - job_name: 'ctf_app'
+    scrape_interval: 15s
+    metrics_path: /metrics
+    authorization:
+      credentials: 'CHANGE_ME_METRICS_TOKEN'  # = .env 의 METRICS_TOKEN 과 동일하게 설정
+    static_configs:
+      - targets: ['node:3000']
+        labels:
+          instance:  'ctf-node'
+          component: 'app'
+
+  # ── Prometheus 자체 ───────────────────────────────────────
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+        labels:
+          instance:  'prometheus'
+          component: 'monitoring'
+
+  # ── PostgreSQL Exporter (선택) ────────────────────────────
+  # postgres-exporter 컨테이너를 추가하면 활성화
+  # - job_name: 'postgres'
+  #   static_configs:
+  #     - targets: ['postgres-exporter:9187']

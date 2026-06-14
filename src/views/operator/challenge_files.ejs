@@ -1,0 +1,113 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+  .back-link { display:inline-flex; align-items:center; gap:.3rem; color:var(--muted); text-decoration:none; font-size:.875rem; margin-bottom:1.5rem; }
+  .back-link:hover { color:var(--accent); }
+  .section-title { font-size:1rem; font-weight:600; margin-bottom:1rem; }
+  .file-table { width:100%; border-collapse:collapse; font-size:.875rem; }
+  .file-table th { text-align:left; padding:.5rem .8rem; color:var(--muted); font-weight:500; border-bottom:1px solid var(--border); }
+  .file-table td { padding:.6rem .8rem; border-bottom:1px solid var(--border); vertical-align:middle; }
+  .file-table tr:last-child td { border-bottom:none; }
+  .file-name { color:var(--accent); text-decoration:none; font-family:monospace; font-size:.82rem; }
+  .file-name:hover { text-decoration:underline; }
+  .btn-delete {
+    background:none; border:1px solid var(--danger, #f85149); color:var(--danger, #f85149);
+    padding:.25rem .7rem; border-radius:4px; font-size:.78rem; cursor:pointer;
+    transition:background .15s, color .15s;
+  }
+  .btn-delete:hover { background:var(--danger, #f85149); color:#fff; }
+  .upload-zone { border:2px dashed var(--border); border-radius:8px; padding:1.5rem; margin-top:1rem; }
+  .upload-zone label { font-size:.875rem; color:var(--muted); display:block; margin-bottom:.5rem; }
+  .upload-hint { font-size:.78rem; color:var(--muted); margin-top:.5rem; line-height:1.5; }
+  .btn-upload {
+    background:var(--accent); color:#0d1117; border:none;
+    padding:.5rem 1.4rem; border-radius:6px; font-size:.875rem; font-weight:600;
+    cursor:pointer; margin-top:.8rem; transition:opacity .15s;
+  }
+  .btn-upload:hover { opacity:.85; }
+  .empty-hint { color:var(--muted); font-size:.875rem; padding:.8rem 0; }
+</style>
+
+<a href="/operator/challenges/<%= challenge.id %>/edit" class="back-link">&#8592; 문제 수정으로 돌아가기</a>
+
+<div class="card" style="max-width:860px;">
+  <h1 style="font-size:1.25rem; font-weight:700; margin-bottom:.3rem;"><%= title %></h1>
+  <p style="color:var(--muted); font-size:.875rem; margin-bottom:1.5rem;">
+    문제 ID: #<%= challenge.id %>
+  </p>
+
+  <% if (error) { %>
+    <div class="alert alert-danger" style="margin-bottom:1rem;"><%= error %></div>
+  <% } %>
+
+  <%/* ── 현재 파일 목록 */%>
+  <div class="section-title">현재 첨부 파일</div>
+  <% if (files.length === 0) { %>
+    <p class="empty-hint">첨부된 파일이 없습니다.</p>
+  <% } else { %>
+    <table class="file-table">
+      <thead>
+        <tr>
+          <th>파일명</th>
+          <th>크기</th>
+          <th>업로더</th>
+          <th>업로드 일시</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for (const f of files) { %>
+          <tr>
+            <td>
+              <a href="/files/<%= encodeURIComponent(f.stored_name) %>/download"
+                 class="file-name" download="<%= f.original_name %>">
+                &#128190; <%= f.original_name %>
+              </a>
+            </td>
+            <td style="color:var(--muted);">
+              <%= f.file_size >= 1048576
+                    ? (f.file_size / 1048576).toFixed(2) + ' MB'
+                    : (f.file_size / 1024).toFixed(1) + ' KB' %>
+            </td>
+            <td style="color:var(--muted);"><%= f.uploader %></td>
+            <td style="color:var(--muted); font-size:.78rem; white-space:nowrap;">
+              <%= new Date(f.created_at).toLocaleString('ko-KR') %>
+            </td>
+            <td>
+              <form method="POST"
+                    action="/operator/challenges/<%= challenge.id %>/files/<%= f.id %>/delete"
+                    onsubmit="return confirm('이 파일을 삭제하시겠습니까?\n삭제하면 복구할 수 없습니다.');">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button type="submit" class="btn-delete">삭제</button>
+              </form>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+
+  <hr style="border:none; border-top:1px solid var(--border); margin:1.5rem 0;" />
+
+  <%/* ── 파일 업로드 */%>
+  <div class="section-title">파일 업로드</div>
+  <div class="upload-zone">
+    <form method="POST"
+          action="/operator/challenges/<%= challenge.id %>/files"
+          enctype="multipart/form-data">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label for="attachment">파일 선택</label>
+      <input type="file" id="attachment" name="attachment" required
+             style="font-size:.875rem; color:var(--text);" />
+      <div class="upload-hint">
+        허용 형식: PDF, ZIP, GZ, 7Z, RAR, PNG, JPG, GIF, TXT, MD<br />
+        최대 크기: <%= maxSizeMB %>MB &nbsp;|&nbsp;
+        이중 확장자(예: file.pdf.exe) 금지 &nbsp;|&nbsp;
+        파일명은 UUID로 자동 변경됩니다
+      </div>
+      <button type="submit" class="btn-upload">&#128228; 업로드</button>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

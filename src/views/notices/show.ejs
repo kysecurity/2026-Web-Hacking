@@ -1,0 +1,56 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+  .back-link { display:inline-flex; align-items:center; gap:.3rem; color:var(--muted); text-decoration:none; font-size:.875rem; margin-bottom:1.5rem; }
+  .back-link:hover { color:var(--accent); }
+  .notice-meta { color:var(--muted); font-size:.85rem; margin-top:.4rem; margin-bottom:1.5rem; }
+  .notice-body { line-height:1.75; color:var(--text); white-space:pre-wrap; word-break:break-word; }
+  .action-bar { display:flex; gap:.6rem; margin-top:2rem; padding-top:1.2rem; border-top:1px solid var(--border); }
+  .btn-edit {
+    display:inline-block; padding:.35rem .9rem; border-radius:5px; font-size:.85rem;
+    font-weight:600; text-decoration:none; background:var(--surface);
+    color:var(--text); border:1px solid var(--border); cursor:pointer;
+  }
+  .btn-edit:hover { border-color:var(--accent); color:var(--accent); }
+  .btn-delete {
+    display:inline-block; padding:.35rem .9rem; border-radius:5px; font-size:.85rem;
+    font-weight:600; text-decoration:none; background:none;
+    color:var(--danger); border:1px solid var(--danger); cursor:pointer;
+  }
+  .btn-delete:hover { background:rgba(248,81,73,.1); }
+  .pin-badge {
+    display:inline-block; padding:.15rem .6rem; border-radius:4px; font-size:.78rem;
+    background:rgba(227,179,65,.15); color:#e3b341; margin-left:.5rem;
+  }
+</style>
+
+<a href="/notices" class="back-link">&#8592; 공지사항 목록</a>
+
+<div class="card">
+  <h1 style="font-size:1.4rem; font-weight:700; line-height:1.4; margin-bottom:.4rem;">
+    <%= notice.title %>
+    <% if (notice.is_pinned) { %><span class="pin-badge">&#128204; 고정</span><% } %>
+  </h1>
+  <div class="notice-meta">
+    <%= notice.author %> &middot;
+    <%= new Date(notice.created_at).toLocaleString('ko-KR') %>
+    <% if (notice.updated_at && new Date(notice.updated_at) - new Date(notice.created_at) > 5000) { %>
+      &middot; <span>(수정됨: <%= new Date(notice.updated_at).toLocaleString('ko-KR') %>)</span>
+    <% } %>
+  </div>
+
+  <div class="notice-body"><%= notice.content %></div>
+
+  <% if (user && (user.role === 'operator' || user.role === 'admin')) { %>
+    <div class="action-bar">
+      <a href="/notices/<%= notice.id %>/edit" class="btn-edit">수정</a>
+      <form action="/notices/<%= notice.id %>/delete" method="POST" style="margin:0;"
+            onsubmit="return confirm('이 공지사항을 삭제하시겠습니까?');">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button type="submit" class="btn-delete">삭제</button>
+      </form>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

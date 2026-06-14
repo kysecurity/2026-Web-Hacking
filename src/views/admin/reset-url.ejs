@@ -1,0 +1,103 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+  .page-header { display:flex; align-items:center; gap:1rem; margin-bottom:1.5rem; }
+  .page-header h1 { font-size:1.4rem; font-weight:700; }
+  .admin-badge { background:rgba(248,81,73,.15); border:1px solid var(--danger); color:var(--danger); padding:.2rem .7rem; border-radius:6px; font-size:.8rem; font-weight:700; }
+
+  .reset-card { max-width:640px; margin:0 auto; }
+  .info-row { display:flex; gap:.6rem; align-items:center; margin-bottom:.5rem; font-size:.9rem; }
+  .info-label { color:var(--muted); min-width:90px; }
+
+  .url-box {
+    background:var(--bg); border:1px solid var(--border); border-radius:8px;
+    padding:1rem 1.1rem; margin:1.2rem 0; word-break:break-all;
+    font-family:monospace; font-size:.88rem; color:var(--success);
+    position:relative;
+  }
+  .btn-copy {
+    display:inline-block; margin-top:.8rem; background:var(--accent); color:#0d1117;
+    border:none; padding:.45rem 1.1rem; border-radius:6px; font-weight:600;
+    font-size:.875rem; cursor:pointer;
+  }
+  .btn-copy:hover { opacity:.85; }
+
+  .warn-box {
+    background:rgba(248,81,73,.08); border:1px solid rgba(248,81,73,.35);
+    border-radius:8px; padding:.9rem 1.1rem; margin-bottom:1.2rem; font-size:.87rem;
+  }
+  .warn-box ul { margin:.4rem 0 0 1.1rem; line-height:1.7; color:var(--text); }
+
+  .btn-back {
+    display:inline-block; margin-top:1rem; background:var(--surface); color:var(--text);
+    border:1px solid var(--border); padding:.4rem 1.1rem; border-radius:6px;
+    text-decoration:none; font-size:.875rem; font-weight:600;
+  }
+  .btn-back:hover { border-color:var(--accent); color:var(--accent); }
+</style>
+
+<div class="page-header">
+  <h1>비밀번호 초기화 URL</h1>
+  <span class="admin-badge">ADMIN</span>
+</div>
+
+<div class="reset-card">
+  <div class="card">
+    <!-- 대상 정보 -->
+    <div style="margin-bottom:1rem;">
+      <div class="info-row">
+        <span class="info-label">대상 계정</span>
+        <strong><%= targetUser.username %></strong>
+        <span class="text-muted" style="font-size:.8rem;">(#<%= targetUser.id %>)</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">초기화 사유</span>
+        <span><%= reason %></span>
+      </div>
+    </div>
+
+    <!-- 경고 -->
+    <div class="warn-box">
+      <strong style="color:var(--danger);">⚠ 주의사항</strong>
+      <ul>
+        <li>이 URL은 <strong>30분</strong> 동안만 유효합니다.</li>
+        <li>URL을 사용자에게 안전한 경로로 전달하세요.</li>
+        <li>한 번 사용하면 만료되며 재사용 불가합니다.</li>
+        <li>이 페이지를 벗어나면 URL을 다시 볼 수 없습니다.</li>
+      </ul>
+    </div>
+
+    <!-- URL -->
+    <div style="font-size:.85rem;color:var(--muted);margin-bottom:.4rem;">비밀번호 재설정 링크</div>
+    <div class="url-box" id="resetUrl"><%= resetUrl %></div>
+    <button class="btn-copy" onclick="copyUrl()">URL 복사</button>
+    <span id="copyMsg" style="margin-left:.7rem;font-size:.83rem;color:var(--success);display:none;">복사됨!</span>
+
+    <br>
+    <a href="/admin/users" class="btn-back">← 사용자 목록으로</a>
+  </div>
+</div>
+
+<script>
+function copyUrl() {
+  const text = document.getElementById('resetUrl').textContent.trim();
+  navigator.clipboard.writeText(text).then(() => {
+    const msg = document.getElementById('copyMsg');
+    msg.style.display = 'inline';
+    setTimeout(() => { msg.style.display = 'none'; }, 2000);
+  }).catch(() => {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    const msg = document.getElementById('copyMsg');
+    msg.style.display = 'inline';
+    setTimeout(() => { msg.style.display = 'none'; }, 2000);
+  });
+}
+</script>
+
+<%- include('../partials/footer') %>

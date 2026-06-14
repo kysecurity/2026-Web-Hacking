@@ -1,0 +1,137 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+  .teams-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; align-items:start; }
+  @media(max-width:700px) { .teams-grid { grid-template-columns:1fr; } }
+  .section-card { background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden; }
+  .section-header {
+    padding:.7rem 1.25rem; font-size:.78rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:.06em; color:var(--muted); border-bottom:1px solid var(--border);
+    background:var(--bg);
+  }
+  .section-body { padding:1.5rem; }
+  .team-current-card {
+    background: linear-gradient(135deg, rgba(88,166,255,.08) 0%, rgba(88,166,255,.03) 100%);
+    border:1px solid rgba(88,166,255,.3); border-radius:10px; padding:1.5rem; margin-bottom:1.5rem;
+  }
+  .team-name-display { font-size:1.4rem; font-weight:700; color:var(--accent); margin-bottom:.35rem; }
+  .team-meta { font-size:.85rem; color:var(--muted); display:flex; gap:1rem; flex-wrap:wrap; }
+  .team-score-badge {
+    display:inline-block; background:rgba(88,166,255,.15); color:var(--accent);
+    border:1px solid rgba(88,166,255,.3); border-radius:6px; padding:.2rem .7rem;
+    font-size:.85rem; font-weight:600;
+  }
+  .divider { border:none; border-top:1px solid var(--border); margin:1.25rem 0; }
+  .policy-list { font-size:.82rem; color:var(--muted); line-height:1.9; padding-left:1.1rem; }
+</style>
+
+<div style="margin-bottom:1.25rem;">
+  <h1 style="font-size:1.4rem;font-weight:700;">&#128101; 팀</h1>
+</div>
+
+<% if (error) { %>
+  <div class="alert alert-danger"><%= error %></div>
+<% } %>
+<% if (success) { %>
+  <div class="alert alert-success"><%= success %></div>
+<% } %>
+
+<% if (myTeam) { %>
+  <!-- 이미 팀에 소속된 경우 -->
+  <div class="team-current-card">
+    <div class="team-name-display">&#128101; <%= myTeam.name %></div>
+    <div class="team-meta">
+      <span>역할: <strong><%= myTeam.role === 'owner' ? '&#128081; 팀장' : '&#128100; 팀원' %></strong></span>
+      <span>인원: <strong><%= myTeam.member_count %> / <%= myTeam.max_members %>명</strong></span>
+      <span class="team-score-badge"><%= (myTeam.score || 0).toLocaleString() %>점</span>
+    </div>
+    <% if (myTeam.description) { %>
+      <p style="margin-top:.75rem;font-size:.875rem;color:var(--muted);"><%= myTeam.description %></p>
+    <% } %>
+    <div style="margin-top:1rem;">
+      <a href="/teams/manage" class="btn-primary" style="text-decoration:none;padding:.5rem 1rem;">팀 관리 페이지</a>
+    </div>
+  </div>
+
+  <p class="text-muted" style="font-size:.875rem;">
+    팀에서 탈퇴하려면 <a href="/teams/manage">팀 관리 페이지</a>에서 탈퇴하세요.
+  </p>
+
+<% } else { %>
+  <!-- 팀 없는 경우: 생성 / 가입 폼 -->
+  <div class="teams-grid">
+
+    <!-- 팀 생성 -->
+    <div class="section-card">
+      <div class="section-header">&#128736; 새 팀 만들기</div>
+      <div class="section-body">
+        <form method="POST" action="/teams/create">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <div class="form-group">
+            <label for="team_name">팀명 <span style="font-size:.75rem;color:var(--danger);">*</span></label>
+            <input type="text" id="team_name" name="team_name" class="form-control"
+                   required minlength="2" maxlength="50"
+                   placeholder="2~50자" />
+          </div>
+
+          <div class="form-group">
+            <label for="max_members">최대 인원</label>
+            <select id="max_members" name="max_members" class="form-control">
+              <option value="2">2명</option>
+              <option value="3">3명</option>
+              <option value="4" selected>4명</option>
+              <option value="5">5명</option>
+              <option value="6">6명</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="description">팀 소개 <span style="font-size:.75rem;color:var(--muted);">(선택)</span></label>
+            <input type="text" id="description" name="description" class="form-control"
+                   maxlength="200" placeholder="한 줄 소개 (200자 이내)" />
+          </div>
+
+          <button type="submit" class="btn-primary btn-primary-full">팀 만들기</button>
+        </form>
+
+        <hr class="divider">
+        <ul class="policy-list">
+          <li>팀을 만들면 자동으로 팀장이 됩니다.</li>
+          <li>팀장은 초대코드를 생성해 팀원을 초대할 수 있습니다.</li>
+          <li>한 계정은 하나의 팀에만 소속될 수 있습니다.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 팀 가입 -->
+    <div class="section-card">
+      <div class="section-header">&#128279; 초대코드로 팀 가입</div>
+      <div class="section-body">
+        <form method="POST" action="/teams/join">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+          <div class="form-group">
+            <label for="invite_code">초대코드 <span style="font-size:.75rem;color:var(--danger);">*</span></label>
+            <input type="text" id="invite_code" name="invite_code" class="form-control"
+                   required maxlength="20" autocomplete="off"
+                   placeholder="팀장에게 받은 초대코드 입력"
+                   style="font-family:'Courier New',monospace;text-transform:uppercase;" />
+          </div>
+
+          <button type="submit" class="btn-primary btn-primary-full">팀 가입</button>
+        </form>
+
+        <hr class="divider">
+        <ul class="policy-list">
+          <li>팀장에게 초대코드를 받아 입력하세요.</li>
+          <li>팀 정원이 가득 찼거나 코드가 만료된 경우 가입이 거절됩니다.</li>
+          <li>대회 시작 전에 팀 구성을 완료해주세요.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>

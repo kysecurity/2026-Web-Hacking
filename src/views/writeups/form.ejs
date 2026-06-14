@@ -1,0 +1,171 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+  .form-card { max-width:760px; margin:0 auto; }
+  .form-card h1 { font-size:1.4rem; font-weight:700; margin-bottom:1.5rem; }
+  .form-card h1 span { color:var(--muted); font-size:.9rem; font-weight:400; margin-left:.5rem; }
+
+  .form-section {
+    background:var(--surface); border:1px solid var(--border);
+    border-radius:10px; padding:1.75rem; margin-bottom:1.25rem;
+  }
+  .form-section h2 {
+    font-size:.8rem; font-weight:700; text-transform:uppercase;
+    letter-spacing:.06em; color:var(--muted); margin-bottom:1rem;
+  }
+  .form-group { margin-bottom:1.1rem; }
+  .form-group:last-child { margin-bottom:0; }
+  .form-group label { display:block; margin-bottom:.4rem; font-size:.875rem; color:var(--muted); }
+  .form-control {
+    width:100%; background:var(--bg); border:1px solid var(--border);
+    border-radius:6px; color:var(--text); padding:.55rem .8rem;
+    font-size:.95rem; outline:none; transition:border-color .15s;
+  }
+  .form-control:focus { border-color:var(--accent); }
+  textarea.form-control { min-height:260px; resize:vertical; font-family:monospace; line-height:1.6; }
+
+  .file-hint {
+    margin-top:.4rem; font-size:.78rem; color:var(--muted);
+  }
+  .existing-file {
+    background:rgba(88,166,255,.07); border:1px solid var(--border);
+    border-radius:6px; padding:.55rem .85rem; font-size:.85rem;
+    display:flex; align-items:center; justify-content:space-between; gap:.5rem;
+    margin-top:.5rem;
+  }
+  .existing-file .ef-name { font-weight:500; }
+  .existing-file .ef-size { color:var(--muted); font-size:.78rem; }
+
+  .form-actions {
+    display:flex; gap:.75rem; justify-content:flex-end; margin-top:.5rem;
+  }
+  .btn-submit {
+    background:var(--accent); color:#0d1117; border:none;
+    padding:.6rem 1.4rem; border-radius:6px; font-size:.9rem;
+    font-weight:600; cursor:pointer; transition:opacity .15s;
+  }
+  .btn-submit:hover { opacity:.85; }
+  .btn-cancel {
+    background:none; border:1px solid var(--border); color:var(--text);
+    padding:.6rem 1.2rem; border-radius:6px; font-size:.9rem;
+    text-decoration:none; transition:border-color .15s;
+  }
+  .btn-cancel:hover { border-color:var(--muted); }
+
+  .char-counter { font-size:.75rem; color:var(--muted); text-align:right; margin-top:.2rem; }
+</style>
+
+<div class="form-card">
+  <h1>
+    <% if (writeup) { %>&#9998; Write-up 수정<% } else { %>&#128221; Write-up 작성<% } %>
+    <% if (writeup && writeup.id) { %><span>#<%= writeup.id %></span><% } %>
+  </h1>
+
+  <% if (errors && errors.length > 0) { %>
+    <div class="alert alert-danger">
+      <% errors.forEach(e => { %><div>&#9888; <%= e %></div><% }) %>
+    </div>
+  <% } %>
+
+  <form
+    method="POST"
+    action="<% if (writeup) { %>/writeups/<%= writeup.id %>/edit<% } else { %>/writeups<% } %>"
+    enctype="multipart/form-data"
+  >
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+    <%/* ── 기본 정보 ── */%>
+    <div class="form-section">
+      <h2>기본 정보</h2>
+
+      <div class="form-group">
+        <label for="title">제목 <span style="color:var(--danger)">*</span></label>
+        <input
+          id="title" name="title" type="text"
+          class="form-control" maxlength="200" required
+          value="<%= writeup ? writeup.title : '' %>"
+          placeholder="Write-up 제목을 입력하세요"
+        >
+        <div class="char-counter"><span id="title-len"><%= writeup ? writeup.title.length : 0 %></span> / 200</div>
+      </div>
+
+      <div class="form-group">
+        <label for="challenge_id">연관 문제 <span style="color:var(--muted);font-size:.78rem;">(선택)</span></label>
+        <select id="challenge_id" name="challenge_id" class="form-control">
+          <option value="">-- 문제 연결 안 함 --</option>
+          <% challenges.forEach(c => { %>
+            <option value="<%= c.id %>"
+              <%= (writeup && writeup.challenge_id == c.id) ? 'selected' : '' %>>
+              <%= c.title %>
+            </option>
+          <% }) %>
+        </select>
+        <div class="file-hint">본인이 정답을 제출한 문제만 표시됩니다.</div>
+      </div>
+    </div>
+
+    <%/* ── 내용 ── */%>
+    <div class="form-section">
+      <h2>내용</h2>
+      <div class="form-group">
+        <label for="content">Write-up 내용 <span style="color:var(--danger)">*</span></label>
+        <textarea
+          id="content" name="content"
+          class="form-control" required
+          placeholder="문제 풀이 과정, 취약점 분석, exploit 방법 등을 자세히 작성하세요..."
+        ><%= writeup ? writeup.content : '' %></textarea>
+      </div>
+    </div>
+
+    <%/* ── 첨부파일 ── */%>
+    <div class="form-section">
+      <h2>첨부파일</h2>
+
+      <% if (writeup && writeup.files && writeup.files.length > 0) { %>
+        <div style="margin-bottom:.85rem;">
+          <div style="font-size:.82rem;color:var(--muted);margin-bottom:.4rem;">현재 첨부파일</div>
+          <% writeup.files.forEach(f => { %>
+            <div class="existing-file">
+              <span class="ef-name">&#128206; <%= f.original_name %></span>
+              <span class="ef-size"><%= (f.file_size / 1024).toFixed(1) %> KB</span>
+            </div>
+          <% }) %>
+          <div class="file-hint" style="margin-top:.5rem;">새 파일을 선택하면 추가됩니다.</div>
+        </div>
+      <% } %>
+
+      <div class="form-group">
+        <label for="attachments">파일 첨부 <span style="color:var(--muted);font-size:.78rem;">(선택, 최대 10개 · 각 <%= process.env.WRITEUP_MAX_SIZE_MB || 300 %>MB)</span></label>
+        <input
+          id="attachments" name="attachments" type="file"
+          class="form-control" multiple
+          accept=".pdf,.zip,.gz,.tar,.tgz,.7z,.rar,.png,.jpg,.jpeg,.gif,.txt,.md"
+        >
+        <div class="file-hint">
+          허용 형식: PDF, ZIP, GZ, TAR, 7Z, RAR, PNG, JPG, GIF, TXT, MD · Ctrl/Cmd 클릭으로 여러 파일 선택
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a href="<% if (writeup) { %>/writeups/<%= writeup.id %><% } else { %>/writeups<% } %>" class="btn-cancel">취소</a>
+      <button type="submit" class="btn-submit">
+        <% if (writeup) { %>수정 저장<% } else { %>작성 완료<% } %>
+      </button>
+    </div>
+
+  </form>
+</div>
+
+<script>
+  // 제목 글자 수 카운터
+  var titleEl = document.getElementById('title');
+  var lenEl   = document.getElementById('title-len');
+  if (titleEl && lenEl) {
+    titleEl.addEventListener('input', function() {
+      lenEl.textContent = this.value.length;
+    });
+  }
+</script>
+
+<%- include('../partials/footer') %>

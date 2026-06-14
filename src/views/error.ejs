@@ -1,0 +1,9 @@
+<%- include('partials/header', { title: code + ' Error', user }) %>
+
+<div style="text-align:center; padding:4rem 1rem;">
+  <h1 style="font-size:4rem; font-weight:800; color:var(--danger); margin-bottom:.5rem;"><%= code %></h1>
+  <p style="font-size:1.1rem; color:var(--muted); margin-bottom:2rem;"><%= message %></p>
+  <a href="/" style="color:var(--accent);">&larr; 홈으로 돌아가기</a>
+</div>
+
+<%- include('partials/footer') %>

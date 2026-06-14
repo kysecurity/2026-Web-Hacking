@@ -1,0 +1,7 @@
+=== ENCODING MAZE ===
+Three layers of encoding stand between you and the flag.
+Decode this to find the secret:
+
+NDk1YTQ3NDU0MzUyMzMzMzQ3NGU1ODQ3NDc0ZDQ0NDU0NzQ2NTg0NzRmNTgzMzRlNDc1MjM1NDQ0NzU4MzM0MzQ3NTI1YTU0NDc0ZDVhNTM0YzM1NTU0NDQ3MzY0MzM3NGQ0OTMyNDg0NzRkNWE1NzQ3NTIzNjUxM2QzZDNkM2Q=
+
+Hint: Base64 → Hex → Base32 (reverse order to decode)

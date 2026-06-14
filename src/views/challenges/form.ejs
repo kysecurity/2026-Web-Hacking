@@ -1,0 +1,143 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+  .back-link { display:inline-flex; align-items:center; gap:.3rem; color:var(--muted); text-decoration:none; font-size:.875rem; margin-bottom:1.5rem; }
+  .back-link:hover { color:var(--accent); }
+  .form-card { max-width:760px; }
+  textarea.form-control { min-height:180px; resize:vertical; }
+  .points-hint { font-size:.78rem; color:var(--muted); margin-top:.3rem; }
+  .flag-input { font-family:monospace; letter-spacing:.02em; }
+  .checkbox-row { display:flex; align-items:center; gap:.6rem; }
+  .checkbox-row input[type="checkbox"] { width:1rem; height:1rem; accent-color:var(--accent); }
+  .checkbox-row label { font-size:.9rem; color:var(--text); margin:0; }
+  .form-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .form-row-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; }
+  .section-divider { border:none; border-top:1px solid var(--border); margin:1.5rem 0; }
+  .section-title { font-size:.9rem; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; margin-bottom:1rem; }
+  .btn-submit {
+    background:var(--accent); color:#0d1117; border:none;
+    padding:.65rem 2rem; border-radius:6px; font-size:1rem; font-weight:600;
+    cursor:pointer; transition:opacity .15s;
+  }
+  .btn-submit:hover { opacity:.85; }
+  .btn-cancel {
+    background:none; color:var(--muted); border:1px solid var(--border);
+    padding:.65rem 1.5rem; border-radius:6px; font-size:.95rem;
+    cursor:pointer; text-decoration:none; display:inline-block;
+  }
+  .btn-cancel:hover { color:var(--text); border-color:var(--text); }
+</style>
+
+<a href="/operator/challenges" class="back-link">&#8592; 문제 관리</a>
+
+<div class="card form-card">
+  <h1 style="font-size:1.3rem; font-weight:700; margin-bottom:1.5rem;"><%= title %></h1>
+
+  <% if (error) { %>
+    <div class="alert alert-danger"><%= error %></div>
+  <% } %>
+
+  <form method="POST" action="<%= challenge && challenge.id ? '/operator/challenges/' + challenge.id : '/operator/challenges' %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="form-group">
+      <label for="ch_title">문제 제목</label>
+      <input type="text" id="ch_title" name="title" class="form-control" maxlength="256" required
+             value="<%= challenge ? challenge.title : '' %>" placeholder="문제 제목" />
+    </div>
+
+    <div class="form-group">
+      <label for="description">문제 설명</label>
+      <textarea id="description" name="description" class="form-control"
+                placeholder="문제 설명, 힌트, 서버 주소 등을 입력하세요."><%= challenge ? challenge.description : '' %></textarea>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="category">카테고리</label>
+        <input type="text" id="category" name="category" class="form-control" maxlength="64"
+               value="<%= challenge ? challenge.category : '' %>"
+               placeholder="web / pwn / rev / crypto / misc" />
+      </div>
+      <div class="form-group">
+        <label for="points">점수</label>
+        <input type="number" id="points" name="points" class="form-control"
+               value="<%= challenge ? challenge.points : 100 %>" min="0" max="10000" required />
+        <div class="points-hint">0 이상의 정수</div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="flag">플래그</label>
+      <input type="text" id="flag" name="flag" class="form-control flag-input"
+             value="<%= challenge ? challenge.flag : '' %>"
+             placeholder="FLAG{...}" autocomplete="off" spellcheck="false" required maxlength="512" />
+    </div>
+
+    <div class="form-group">
+      <div class="checkbox-row">
+        <input type="checkbox" id="is_visible" name="is_visible"
+               <% if (challenge && challenge.is_visible) { %>checked<% } %> />
+        <label for="is_visible">공개 (플레이어에게 노출)</label>
+      </div>
+    </div>
+
+    <hr class="section-divider" />
+    <div class="section-title">&#9201; 동적 점수 설정 (선택)</div>
+    <div class="form-row-3">
+      <div class="form-group">
+        <label for="min_points">최소 점수</label>
+        <input type="number" id="min_points" name="min_points" class="form-control"
+               value="<%= challenge ? (challenge.min_points || 0) : 0 %>" min="0" max="10000" />
+        <div class="points-hint">점수의 하한선 (기본: 0)</div>
+      </div>
+      <div class="form-group">
+        <label for="decay_per_minute">분당 감소량</label>
+        <input type="number" id="decay_per_minute" name="decay_per_minute" class="form-control"
+               value="<%= challenge ? (challenge.decay_per_minute || 0) : 0 %>"
+               min="0" max="10000" step="0.01" />
+        <div class="points-hint">0 = 고정 점수</div>
+      </div>
+      <div class="form-group">
+        <label for="release_at">공개 시각 (점수 기준)</label>
+        <input type="datetime-local" id="release_at" name="release_at" class="form-control"
+               value="<%= challenge && challenge.release_at
+                 ? new Date(challenge.release_at).toISOString().slice(0,16)
+                 : new Date().toISOString().slice(0,16) %>" />
+        <div class="points-hint">시간 경과 계산 기준점</div>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:.8rem; align-items:center; margin-top:1.5rem;">
+      <button type="submit" class="btn-submit"><%= (challenge && challenge.id) ? '수정 완료' : '문제 등록' %></button>
+      <a href="/operator/challenges" class="btn-cancel">취소</a>
+    </div>
+  </form>
+
+  <%/* 첨부 파일 섹션: 수정 모드에서만 표시 */%>
+  <% if (challenge && challenge.id) { %>
+    <hr style="border:none; border-top:1px solid var(--border); margin:2rem 0;" />
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.8rem;">
+      <h2 style="font-size:1rem; font-weight:600; margin:0;">&#128196; 첨부 파일</h2>
+      <a href="/operator/challenges/<%= challenge.id %>/files"
+         style="font-size:.83rem; color:var(--accent); text-decoration:none;">
+        파일 관리 (업로드 / 삭제) &#8594;
+      </a>
+    </div>
+    <% if (files && files.length > 0) { %>
+      <ul style="list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:.35rem;">
+        <% for (const f of files) { %>
+          <li style="font-size:.875rem; color:var(--text);">
+            &#128190; <%= f.original_name %>
+            <span style="color:var(--muted); font-size:.78rem;">
+              (<%= (f.file_size / 1024).toFixed(1) %> KB<% if (f.uploader) { %>, <%= f.uploader %><% } %>)
+            </span>
+          </li>
+        <% } %>
+      </ul>
+    <% } else { %>
+      <p style="font-size:.875rem; color:var(--muted); margin:0;">첨부된 파일이 없습니다.</p>
+    <% } %>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

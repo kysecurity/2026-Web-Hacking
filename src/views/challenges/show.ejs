@@ -1,0 +1,265 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+  /* ── 카테고리 컬러 변수 ────────────────────────────────── */
+  :root {
+    --cat-web: #58a6ff; --cat-pwn: #f85149; --cat-crypto: #bc8cff;
+    --cat-forensic: #e3b341; --cat-rev: #39d353; --cat-misc: #8b949e;
+    --cat-osint: #56d364; --cat-network: #79c0ff;
+  }
+
+  .back-link {
+    display: inline-flex; align-items: center; gap: .35rem;
+    color: var(--muted); text-decoration: none; font-size: .855rem;
+    margin-bottom: 1.25rem;
+    padding: .3rem .6rem;
+    border-radius: 6px;
+    transition: color .15s, background .15s;
+  }
+  .back-link:hover { color: var(--accent); background: rgba(88,166,255,.08); }
+
+  /* ── 문제 헤더 ─────────────────────────────────────────── */
+  .ch-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .ch-top-bar {
+    height: 4px;
+    background: var(--cat-color, var(--accent));
+  }
+  .ch-body { padding: 1.75rem; }
+
+  .ch-header { margin-bottom: 1.4rem; }
+  .ch-title-row {
+    display: flex; align-items: flex-start; gap: .75rem;
+    flex-wrap: wrap; margin-bottom: .75rem;
+  }
+  .ch-title {
+    font-size: 1.45rem; font-weight: 800; line-height: 1.25;
+    flex: 1;
+  }
+  .solved-badge {
+    display: inline-flex; align-items: center; gap: .35rem;
+    padding: .25rem .8rem; border-radius: 20px;
+    font-size: .8rem; font-weight: 700;
+    background: rgba(63,185,80,.15); color: var(--success);
+    border: 1px solid rgba(63,185,80,.3);
+    white-space: nowrap; flex-shrink: 0;
+  }
+
+  /* ── 메타 정보 행 ───────────────────────────────────────── */
+  .ch-meta-row {
+    display: flex; flex-wrap: wrap; gap: .6rem; align-items: center;
+  }
+  .points-badge {
+    font-size: 1.3rem; font-weight: 800;
+    color: var(--cat-color, var(--accent));
+    font-family: 'Consolas', 'Courier New', monospace;
+  }
+  .points-badge small {
+    font-size: .72rem; font-weight: 400; color: var(--muted);
+    font-family: inherit; margin-left: .25rem;
+  }
+  .cat-badge {
+    display: inline-flex; align-items: center;
+    padding: .22rem .65rem; border-radius: 6px;
+    font-size: .78rem; font-weight: 600;
+    background: rgba(88,166,255,.1); color: var(--cat-color, var(--accent));
+    border: 1px solid rgba(88,166,255,.2);
+    text-transform: uppercase; letter-spacing: .04em;
+  }
+
+  /* ── 통계 행 ────────────────────────────────────────────── */
+  .stats-row {
+    display: flex; gap: 1.25rem; flex-wrap: wrap;
+    font-size: .83rem; color: var(--muted);
+    padding: .9rem 0; margin: 1rem 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .stats-row span { display: flex; align-items: center; gap: .3rem; }
+
+  /* ── 문제 설명 ──────────────────────────────────────────── */
+  .ch-description {
+    line-height: 1.8; color: var(--text);
+    white-space: pre-wrap; word-break: break-word;
+    margin-bottom: 1.75rem;
+    font-size: .935rem;
+  }
+
+  /* ── 플래그 제출 ────────────────────────────────────────── */
+  .submit-section { margin-top: 1.25rem; }
+  .submit-title {
+    font-size: .78rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .07em;
+    color: var(--muted); margin-bottom: .75rem;
+  }
+  .flag-wrap {
+    display: flex; gap: .55rem; align-items: stretch;
+  }
+  .flag-input {
+    flex: 1; max-width: 520px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: .975rem; letter-spacing: .03em;
+    background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px;
+    padding: .7rem 1rem;
+    outline: none;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .flag-input:focus {
+    border-color: var(--cat-color, var(--accent));
+    box-shadow: 0 0 0 3px rgba(88,166,255,.1);
+  }
+  .flag-input::placeholder { color: var(--muted); opacity: .6; }
+  html.light-mode .flag-input { background: var(--surface2); }
+
+  .btn-submit {
+    background: var(--cat-color, var(--accent));
+    color: #fff; border: none;
+    padding: .7rem 1.6rem; border-radius: 8px;
+    font-size: .925rem; font-weight: 700;
+    cursor: pointer; transition: opacity .15s, transform .1s;
+    white-space: nowrap; flex-shrink: 0;
+  }
+  .btn-submit:hover { opacity: .85; transform: translateY(-1px); }
+  .btn-submit:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+
+  /* ── 첨부 파일 ─────────────────────────────────────────── */
+  .files-section {
+    margin-top: 1.5rem; padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+  }
+  .files-title {
+    font-size: .78rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .07em;
+    color: var(--muted); margin-bottom: .6rem;
+  }
+  .file-list { display: flex; flex-direction: column; gap: .45rem; }
+  .file-item {
+    display: flex; align-items: center; gap: .55rem;
+    font-size: .875rem;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 7px; padding: .45rem .75rem;
+    transition: border-color .15s;
+  }
+  .file-item:hover { border-color: var(--accent); }
+  .file-item a { color: var(--accent); text-decoration: none; flex: 1; }
+  .file-item a:hover { text-decoration: underline; }
+  .file-size { color: var(--muted); font-size: .75rem; white-space: nowrap; }
+</style>
+
+<a href="/challenges" class="back-link">← 문제 목록</a>
+
+<div class="ch-card" id="chCard">
+  <div class="ch-top-bar"></div>
+  <div class="ch-body">
+    <!-- 헤더 -->
+    <div class="ch-header">
+      <div class="ch-title-row">
+        <h1 class="ch-title"><%= challenge.title %></h1>
+        <% if (solved) { %>
+          <span class="solved-badge">
+            <% if (teamSolved) { %>👥 팀 해결<% } else { %>✓ 해결됨<% } %>
+          </span>
+        <% } %>
+      </div>
+
+      <div class="ch-meta-row">
+        <span class="points-badge">
+          <%= challenge.current_points %> pt
+          <% if (Number(challenge.decay_per_minute) > 0 && challenge.current_points < challenge.points) { %>
+            <small>(기본 <%= challenge.points %>pt · 분당 -<%= Number(challenge.decay_per_minute) %>)</small>
+          <% } %>
+        </span>
+        <span class="cat-badge" id="catBadge"><%= challenge.category %></span>
+      </div>
+    </div>
+
+    <!-- 통계 -->
+    <div class="stats-row">
+      <span>✍️ <%= challenge.author_name %></span>
+      <span>👥 <%= challenge.solve_count %>명 해결</span>
+      <% if (attemptCount > 0) { %>
+        <span>📄 내 제출 <%= attemptCount %>회</span>
+      <% } %>
+    </div>
+
+    <!-- 설명 -->
+    <div class="ch-description"><%= challenge.description %></div>
+
+    <!-- 플래그 제출 -->
+    <% if (success) { %>
+      <div class="submit-section">
+        <div class="submit-title">플래그 제출</div>
+        <div class="alert alert-success" style="margin:0;"><%= success %></div>
+      </div>
+    <% } else if (solved) { %>
+      <div class="alert alert-success" style="margin:0;">
+        <% if (teamSolved) { %>👥 팀원이 이미 해결한 문제입니다! 🎉<% } else { %>이 문제를 이미 해결했습니다! 🎉<% } %>
+      </div>
+    <% } else { %>
+      <div class="submit-section">
+        <div class="submit-title">플래그 제출</div>
+        <% if (error) { %><div class="alert alert-danger"><%= error %></div><% } %>
+        <form action="/challenges/<%= challenge.id %>/submit" method="POST">
+          <div class="flag-wrap">
+            <input type="text" name="flag" class="flag-input"
+                   placeholder="FLAG{...}" autocomplete="off" spellcheck="false"
+                   required maxlength="256" />
+            <button type="submit" class="btn-submit">제출</button>
+          </div>
+        </form>
+      </div>
+    <% } %>
+
+    <!-- 첨부 파일 -->
+    <% if (files && files.length > 0) { %>
+    <div class="files-section">
+      <div class="files-title">📎 첨부 파일</div>
+      <div class="file-list">
+        <% for (const f of files) { %>
+          <div class="file-item">
+            <span>💾</span>
+            <a href="/files/<%= encodeURIComponent(f.stored_name) %>/download"
+               download="<%= f.original_name %>"><%= f.original_name %></a>
+            <span class="file-size"><%= (f.file_size / 1024).toFixed(1) %> KB</span>
+          </div>
+        <% } %>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- 운영진 수정 링크 -->
+    <% if (user && (user.role === 'operator' || user.role === 'admin')) { %>
+    <div style="margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border);">
+      <a href="/operator/challenges/<%= challenge.id %>/edit"
+         style="color:var(--muted);font-size:.82rem;text-decoration:none;">✏️ 수정 (운영진)</a>
+    </div>
+    <% } %>
+  </div>
+</div>
+
+<script>
+(function() {
+  const CAT_COLORS = {
+    web:'var(--cat-web)', pwn:'var(--cat-pwn)', crypto:'var(--cat-crypto)',
+    cryptography:'var(--cat-crypto)', forensic:'var(--cat-forensic)',
+    forensics:'var(--cat-forensic)', rev:'var(--cat-rev)', reverse:'var(--cat-rev)',
+    reversing:'var(--cat-rev)', misc:'var(--cat-misc)', osint:'var(--cat-osint)',
+    network:'var(--cat-network)', net:'var(--cat-network)',
+  };
+  const cat = '<%= challenge.category %>'.toLowerCase();
+  const color = CAT_COLORS[cat] || 'var(--accent)';
+  document.documentElement.style.setProperty('--cat-color', color);
+  const badge = document.getElementById('catBadge');
+  if (badge) {
+    badge.style.color = color;
+    badge.style.borderColor = color.replace(')', ', .3)').replace('var(', 'rgba(').replace('--cat-', '');
+  }
+})();
+</script>
+
+<%- include('../partials/footer') %>

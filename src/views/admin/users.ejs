@@ -1,0 +1,221 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+  .page-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:1.5rem; flex-wrap:wrap; gap:.8rem; }
+  .page-header h1 { font-size:1.5rem; font-weight:700; }
+  .admin-badge { background:rgba(248,81,73,.15); border:1px solid var(--danger); color:var(--danger); padding:.2rem .7rem; border-radius:6px; font-size:.8rem; font-weight:700; }
+
+  /* 검색 필터 */
+  .filter-bar { display:flex; gap:.6rem; flex-wrap:wrap; margin-bottom:1.2rem; }
+  .filter-bar input, .filter-bar select {
+    background:var(--bg); border:1px solid var(--border); border-radius:6px;
+    color:var(--text); padding:.4rem .7rem; font-size:.875rem; outline:none;
+  }
+  .filter-bar input:focus, .filter-bar select:focus { border-color:var(--accent); }
+  .btn-search {
+    background:var(--accent); color:#0d1117; border:none; padding:.4rem 1rem;
+    border-radius:6px; font-weight:600; font-size:.875rem; cursor:pointer;
+  }
+  .btn-search:hover { opacity:.85; }
+
+  /* 테이블 */
+  table { width:100%; border-collapse:collapse; font-size:.87rem; }
+  th { color:var(--muted); font-weight:600; text-align:left; padding:.6rem .8rem; border-bottom:1px solid var(--border); font-size:.76rem; text-transform:uppercase; white-space:nowrap; }
+  td { padding:.65rem .8rem; border-bottom:1px solid rgba(48,54,61,.5); vertical-align:middle; }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:rgba(255,255,255,.02); }
+
+  /* 뱃지 */
+  .role-badge { display:inline-block; padding:.15rem .5rem; border-radius:4px; font-size:.75rem; font-weight:600; }
+  .role-player   { background:rgba(88,166,255,.12); color:var(--accent); }
+  .role-operator { background:rgba(227,179,65,.18); color:#e3b341; }
+  .role-admin    { background:rgba(248,81,73,.18);  color:var(--danger); }
+  .ban-badge { display:inline-block; padding:.15rem .5rem; border-radius:4px; font-size:.75rem; font-weight:600; }
+  .ban-on  { background:rgba(248,81,73,.18);  color:var(--danger); }
+  .ban-off { background:rgba(63,185,80,.15);  color:var(--success); }
+
+  /* 액션 드롭다운 패널 */
+  .action-wrap { position:relative; display:inline-block; }
+  .btn-action {
+    background:var(--surface); border:1px solid var(--border); color:var(--text);
+    padding:.25rem .65rem; border-radius:4px; font-size:.8rem; cursor:pointer; white-space:nowrap;
+  }
+  .btn-action:hover { border-color:var(--accent); color:var(--accent); }
+  .action-panel {
+    display:none; position:fixed; z-index:9999;
+    background:var(--surface); border:1px solid var(--border); border-radius:8px;
+    padding:1rem; min-width:270px; box-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+  .action-panel.open { display:block; }
+  .action-panel .panel-title { font-size:.78rem; color:var(--muted); margin-bottom:.6rem; font-weight:600; text-transform:uppercase; }
+  .reason-input {
+    width:100%; background:var(--bg); border:1px solid var(--border); border-radius:5px;
+    color:var(--text); padding:.4rem .6rem; font-size:.82rem; margin-bottom:.5rem; outline:none;
+  }
+  .reason-input:focus { border-color:var(--accent); }
+  .panel-btn {
+    width:100%; padding:.35rem; border:none; border-radius:5px; font-size:.82rem;
+    font-weight:600; cursor:pointer; margin-top:.3rem;
+  }
+  .panel-btn-ban    { background:rgba(248,81,73,.2);  color:var(--danger); }
+  .panel-btn-unban  { background:rgba(63,185,80,.15); color:var(--success); }
+  .panel-btn-reset  { background:rgba(88,166,255,.15); color:var(--accent); }
+  .panel-btn:hover  { opacity:.8; }
+  .role-select {
+    width:100%; background:var(--bg); border:1px solid var(--border); border-radius:5px;
+    color:var(--text); padding:.38rem .6rem; font-size:.82rem; margin-bottom:.5rem; outline:none;
+  }
+  .role-select:focus { border-color:var(--accent); }
+  .panel-btn-role { background:rgba(227,179,65,.15); color:#e3b341; }
+  .panel-divider { border:none; border-top:1px solid var(--border); margin:.6rem 0; }
+
+  .empty-hint { text-align:center; color:var(--muted); padding:3rem 0; }
+
+  /* 탭 링크 */
+  .admin-tabs { display:flex; gap:0; margin-bottom:1.5rem; border-bottom:1px solid var(--border); }
+  .admin-tab {
+    padding:.55rem 1.2rem; font-size:.88rem; text-decoration:none; color:var(--muted);
+    border-bottom:2px solid transparent; margin-bottom:-1px;
+  }
+  .admin-tab.active { color:var(--accent); border-bottom-color:var(--accent); }
+  .admin-tab:hover:not(.active) { color:var(--text); }
+</style>
+
+<div class="page-header">
+  <h1>사용자 관리</h1>
+  <span class="admin-badge">ADMIN</span>
+</div>
+
+<!-- 관리자 탭 -->
+<div class="admin-tabs">
+  <a href="/admin/users"    class="admin-tab active">사용자 관리</a>
+  <a href="/admin/audit"    class="admin-tab">감사 로그</a>
+  <a href="/admin/settings" class="admin-tab">CTF 설정</a>
+</div>
+
+<% if (flash) { %>
+  <div class="alert alert-<%= flashType %>"><%= flash %></div>
+<% } %>
+
+<!-- 검색 필터 -->
+<form method="GET" action="/admin/users" class="filter-bar">
+  <input type="text" name="q" placeholder="사용자명 또는 이메일 검색" value="<%= q %>" style="flex:1;min-width:180px;">
+  <select name="role">
+    <option value="">전체 역할</option>
+    <option value="player"   <%= roleFilter === 'player'   ? 'selected' : '' %>>player</option>
+    <option value="operator" <%= roleFilter === 'operator' ? 'selected' : '' %>>operator</option>
+    <option value="admin"    <%= roleFilter === 'admin'    ? 'selected' : '' %>>admin</option>
+  </select>
+  <select name="banned">
+    <option value="">정지 여부 전체</option>
+    <option value="0" <%= bannedFilter === '0' ? 'selected' : '' %>>정상</option>
+    <option value="1" <%= bannedFilter === '1' ? 'selected' : '' %>>정지됨</option>
+  </select>
+  <button type="submit" class="btn-search">검색</button>
+</form>
+
+<% if (users.length === 0) { %>
+  <div class="empty-hint">조건에 맞는 사용자가 없습니다.</div>
+<% } else { %>
+  <div class="card" style="padding:0;overflow:hidden;">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:3rem;">#</th>
+          <th>사용자명</th>
+          <th>이메일</th>
+          <th>역할</th>
+          <th>정지</th>
+          <th>점수</th>
+          <th>풀이</th>
+          <th>가입일</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% users.forEach(u => { %>
+        <tr>
+          <td class="text-muted" style="font-size:.8rem;"><%= u.id %></td>
+          <td style="font-weight:500;">
+            <%= u.username %>
+            <% if (u.id === user.id) { %>
+              <span style="font-size:.72rem;color:var(--muted);"> (본인)</span>
+            <% } %>
+          </td>
+          <td class="text-muted" style="font-size:.82rem;"><%= u.email %></td>
+          <td><span class="role-badge role-<%= u.role %>"><%= u.role %></span></td>
+          <td>
+            <span class="ban-badge <%= u.is_banned ? 'ban-on' : 'ban-off' %>">
+              <%= u.is_banned ? '정지' : '정상' %>
+            </span>
+          </td>
+          <td style="color:var(--accent);font-weight:600;"><%= u.score %></td>
+          <td class="text-muted"><%= u.solve_count %></td>
+          <td class="text-muted" style="font-size:.78rem;white-space:nowrap;">
+            <%= new Date(u.created_at).toLocaleDateString('ko-KR') %>
+          </td>
+          <td>
+            <% if (u.id !== user.id) { %>
+            <div class="action-wrap" id="wrap-<%= u.id %>">
+              <button class="btn-action" data-uid="<%= u.id %>">관리 ▾</button>
+              <div class="action-panel" id="panel-<%= u.id %>">
+
+                <!-- 역할 변경 -->
+                <div class="panel-title">역할 변경</div>
+                <form action="/admin/users/<%= u.id %>/role" method="POST">
+                  <input type="hidden" name="_csrf" value="<%= typeof _csrf !== 'undefined' ? _csrf : '' %>">
+                  <select name="role" class="role-select">
+                    <option value="player"   <%= u.role === 'player'   ? 'selected' : '' %>>player</option>
+                    <option value="operator" <%= u.role === 'operator' ? 'selected' : '' %>>operator</option>
+                    <option value="admin"    <%= u.role === 'admin'    ? 'selected' : '' %>>admin</option>
+                  </select>
+                  <input type="text" name="reason" class="reason-input" placeholder="변경 사유 (필수)" maxlength="200" required>
+                  <button type="submit" class="panel-btn panel-btn-role">역할 변경</button>
+                </form>
+
+                <hr class="panel-divider">
+
+                <!-- 정지 / 해제 -->
+                <% if (!u.is_banned) { %>
+                <div class="panel-title">계정 정지</div>
+                <form action="/admin/users/<%= u.id %>/ban" method="POST">
+                  <input type="hidden" name="_csrf" value="<%= typeof _csrf !== 'undefined' ? _csrf : '' %>">
+                  <input type="text" name="reason" class="reason-input" placeholder="정지 사유 (필수)" maxlength="200" required>
+                  <button type="submit" class="panel-btn panel-btn-ban">계정 정지</button>
+                </form>
+                <% } else { %>
+                <div class="panel-title">정지 해제</div>
+                <form action="/admin/users/<%= u.id %>/unban" method="POST">
+                  <input type="hidden" name="_csrf" value="<%= typeof _csrf !== 'undefined' ? _csrf : '' %>">
+                  <input type="text" name="reason" class="reason-input" placeholder="해제 사유 (필수)" maxlength="200" required>
+                  <button type="submit" class="panel-btn panel-btn-unban">정지 해제</button>
+                </form>
+                <% } %>
+
+                <hr class="panel-divider">
+
+                <!-- 비밀번호 강제 초기화 -->
+                <div class="panel-title">비밀번호 초기화</div>
+                <form action="/admin/users/<%= u.id %>/reset-password" method="POST">
+                  <input type="hidden" name="_csrf" value="<%= typeof _csrf !== 'undefined' ? _csrf : '' %>">
+                  <input type="text" name="reason" class="reason-input" placeholder="초기화 사유 (필수)" maxlength="200" required>
+                  <button type="submit" class="panel-btn panel-btn-reset">초기화 URL 발급</button>
+                </form>
+
+              </div>
+            </div>
+            <% } else { %>
+              <span style="color:var(--muted);font-size:.78rem;">본인</span>
+            <% } %>
+          </td>
+        </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <p style="margin-top:.6rem;font-size:.78rem;color:var(--muted);">최대 200명 표시</p>
+<% } %>
+
+<script src="/public/js/admin-users.js"></script>
+
+<%- include('../partials/footer') %>

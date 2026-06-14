@@ -1,0 +1,63 @@
+<%- include('../partials/header', { title, user }) %>
+
+<style>
+  .back-link { display:inline-flex; align-items:center; gap:.3rem; color:var(--muted); text-decoration:none; font-size:.875rem; margin-bottom:1.5rem; }
+  .back-link:hover { color:var(--accent); }
+  .form-card { max-width:720px; }
+  textarea.form-control { min-height:240px; resize:vertical; }
+  .checkbox-row { display:flex; align-items:center; gap:.6rem; }
+  .checkbox-row input[type="checkbox"] { width:1rem; height:1rem; accent-color:var(--accent); }
+  .checkbox-row label { font-size:.9rem; color:var(--text); margin:0; }
+  .btn-submit {
+    background:var(--accent); color:#0d1117; border:none;
+    padding:.65rem 2rem; border-radius:6px; font-size:1rem; font-weight:600;
+    cursor:pointer; transition:opacity .15s;
+  }
+  .btn-submit:hover { opacity:.85; }
+  .btn-cancel {
+    background:none; color:var(--muted); border:1px solid var(--border);
+    padding:.65rem 1.5rem; border-radius:6px; font-size:.95rem;
+    cursor:pointer; text-decoration:none; display:inline-block;
+  }
+  .btn-cancel:hover { color:var(--text); border-color:var(--text); }
+</style>
+
+<a href="/notices" class="back-link">&#8592; 공지사항 목록</a>
+
+<div class="card form-card">
+  <h1 style="font-size:1.3rem; font-weight:700; margin-bottom:1.5rem;"><%= title %></h1>
+
+  <% if (error) { %>
+    <div class="alert alert-danger"><%= error %></div>
+  <% } %>
+
+  <form method="POST" action="<%= notice ? '/notices/' + notice.id : '/notices' %>">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="form-group">
+      <label for="title">제목</label>
+      <input type="text" id="title" name="title" class="form-control" maxlength="256" required
+             value="<%= notice ? notice.title : '' %>" placeholder="공지 제목을 입력하세요." />
+    </div>
+
+    <div class="form-group">
+      <label for="content">내용</label>
+      <textarea id="content" name="content" class="form-control"
+                placeholder="공지 내용을 입력하세요."><%= notice ? notice.content : '' %></textarea>
+    </div>
+
+    <div class="form-group">
+      <div class="checkbox-row">
+        <input type="checkbox" id="is_pinned" name="is_pinned"
+               <% if (notice && notice.is_pinned) { %>checked<% } %> />
+        <label for="is_pinned">상단 고정</label>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:.8rem; align-items:center; margin-top:1.5rem;">
+      <button type="submit" class="btn-submit"><%= notice ? '수정 완료' : '공지 등록' %></button>
+      <a href="/notices" class="btn-cancel">취소</a>
+    </div>
+  </form>
+</div>
+
+<%- include('../partials/footer') %>
